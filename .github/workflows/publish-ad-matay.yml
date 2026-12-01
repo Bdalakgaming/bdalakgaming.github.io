@@ -1,11 +1,17 @@
 name: Publish BDALAK site + Ad Matay
 
+# Releases deploy the matching tag; manual runs require an EXPLICIT tag.
+# Do not deploy on main pushes: these previously could overwrite a newer release.
 on:
   release:
     types: [published]
-  push:
-    branches: [main]
   workflow_dispatch:
+    inputs:
+      release_tag:
+        description: 'Exact published game release tag (example: ad-matay-v319)'
+        required: true
+        type: string
+        default: 'ad-matay-v319'
 
 permissions:
   contents: read
@@ -18,38 +24,78 @@ concurrency:
 
 jobs:
   deploy:
-    if: github.event_name != 'release' || startsWith(github.event.release.tag_name, 'ad-matay-v')
     runs-on: ubuntu-latest
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
-      - uses: actions/checkout@v4
-      - name: Prepare existing website
+      - name: Check out BDALAK website
+        uses: actions/checkout@v4
+
+      - name: Select EXACT release tag
+        env:
+          EVENT_TAG: ${{ github.event.release.tag_name }}
+          INPUT_TAG: ${{ inputs.release_tag }}
         run: |
+          set -euo pipefail
+          TAG="${EVENT_TAG:-${INPUT_TAG:-}}"
+          if [[ ! "$TAG" =~ ^ad-matay-v[0-9]+$ ]]; then
+            echo "ERROR: tag must be lowercase ad-matay-v<number>; got '$TAG'"
+            exit 1
+          fi
+          echo "RELEASE_TAG=$TAG" >> "$GITHUB_ENV"
+          echo "GAME_VERSION=${TAG##*v}" >> "$GITHUB_ENV"
+          echo "Selected game release: $TAG"
+
+      - name: Prepare existing BDALAK website
+        run: |
+          set -euo pipefail
           mkdir -p "$RUNNER_TEMP/site"
           rsync -a --exclude='.git/' --exclude='.github/' --exclude='ad-matay/' ./ "$RUNNER_TEMP/site/"
-          test -f "$RUNNER_TEMP/site/index.html" || { echo 'Missing website index.html'; exit 1; }
-          test -f "$RUNNER_TEMP/site/CNAME" || printf 'bdalak-gaming.co.il\n' > "$RUNNER_TEMP/site/CNAME"
-      - name: Find game release
+          test -f "$RUNNER_TEMP/site/index.html" || { echo 'ERROR: missing website index.html'; exit 1; }
+          test -f "$RUNNER_TEMP/site/CNAME" || printf 'www.bdalak-gaming.co.il\n' > "$RUNNER_TEMP/site/CNAME"
+          rm -rf "$RUNNER_TEMP/site/ad-matay"
+
+      - name: Download and VERIFY exact game version
         env:
           GH_TOKEN: ${{ github.token }}
-          RELEASE_TAG: ${{ github.event.release.tag_name }}
         run: |
-          if [[ -n "$RELEASE_TAG" ]]; then
-            TAG="$RELEASE_TAG"
-          else
-            TAG="$(gh api "repos/${GITHUB_REPOSITORY}/releases?per_page=100" --jq '[.[] | select(.draft == false and .prerelease == false and (.tag_name | startswith("ad-matay-v")))] | first | .tag_name')"
+          set -euo pipefail
+          ZIP="$RUNNER_TEMP/ad-matay-web.zip"
+          echo "Downloading release: $RELEASE_TAG"
+          gh release download "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY" --pattern 'ad-matay-web.zip' --dir "$RUNNER_TEMP"
+          test -s "$ZIP" || { echo 'ERROR: Release asset ad-matay-web.zip missing'; exit 1; }
+
+          unzip -tq "$ZIP" >/dev/null
+          unzip -Z1 "$ZIP" | grep -Fxq 'ad-matay/index.html'
+          unzip -Z1 "$ZIP" | grep -Fxq 'ad-matay/game-template.txt'
+          SOURCE_FIRST_LINE="$(unzip -p "$ZIP" ad-matay/game-template.txt | sed -n '1p')"
+          echo "Game source first line: $SOURCE_FIRST_LINE"
+          if [[ "$SOURCE_FIRST_LINE" != "<!-- V${GAME_VERSION}:"* ]]; then
+            echo "ERROR: ZIP does NOT contain V${GAME_VERSION}; refusing to deploy an older game."
+            exit 1
           fi
-          if [[ -z "$TAG" || "$TAG" == null ]]; then echo 'No published ad-matay-v* release found'; exit 1; fi
-          echo "Publishing $TAG"
-          gh release download "$TAG" --repo "$GITHUB_REPOSITORY" --pattern 'ad-matay-web.zip' --dir "$RUNNER_TEMP"
-          test -s "$RUNNER_TEMP/ad-matay-web.zip" || { echo 'Release is missing ad-matay-web.zip'; exit 1; }
-          unzip -q "$RUNNER_TEMP/ad-matay-web.zip" -d "$RUNNER_TEMP/site"
-          test -f "$RUNNER_TEMP/site/ad-matay/index.html" || { echo 'Missing game index.html inside ZIP'; exit 1; }
-      - uses: actions/configure-pages@v5
-      - uses: actions/upload-pages-artifact@v4
+          unzip -p "$ZIP" ad-matay/index.html | grep -Fq "| V${GAME_VERSION} |" || {
+            echo "ERROR: ZIP loader version does not match V${GAME_VERSION}"; exit 1;
+          }
+
+          unzip -q "$ZIP" -d "$RUNNER_TEMP/site"
+          test -s "$RUNNER_TEMP/site/ad-matay/index.html"
+          test -s "$RUNNER_TEMP/site/ad-matay/game-template.txt"
+          ZIP_HASH="$(sha256sum "$ZIP" | cut -d' ' -f1)"
+          printf 'V%s\nRelease: %s\nSHA256: %s\nRun: %s\n' \
+            "$GAME_VERSION" "$RELEASE_TAG" "$ZIP_HASH" "$GITHUB_RUN_ID" \
+            > "$RUNNER_TEMP/site/ad-matay/build.txt"
+          echo "VERIFIED and READY: V${GAME_VERSION} / SHA256 $ZIP_HASH"
+
+      - name: Configure GitHub Pages
+        uses: actions/configure-pages@v5
+
+      - name: Upload website to GitHub Pages
+        uses: actions/upload-pages-artifact@v4
         with:
           path: ${{ runner.temp }}/site
-      - id: deployment
+
+      - name: Deploy verified website
+        id: deployment
         uses: actions/deploy-pages@v4
