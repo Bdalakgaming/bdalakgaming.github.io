@@ -14,6 +14,7 @@ on:
 
 permissions:
   contents: read
+  actions: read
   pages: write
   id-token: write
 
@@ -22,13 +23,10 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  deploy:
+  build:
     # Only published BDALAK tags can trigger a release-driven deployment.
     if: github.event_name != 'release' || startsWith(github.event.release.tag_name, 'ad-matay-v')
     runs-on: ubuntu-latest
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - name: Check out CURRENT website from main
         uses: actions/checkout@v4
@@ -128,10 +126,45 @@ jobs:
 
       - name: Configure GitHub Pages
         uses: actions/configure-pages@v5
-      - name: Upload full website to GitHub Pages
+      - name: Upload verified website artifact
         uses: actions/upload-pages-artifact@v4
         with:
+          name: github-pages
           path: ${{ runner.temp }}/site
+
+  deploy:
+    name: Publish verified website
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Wait until GitHub indexes the uploaded artifact
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          for attempt in {1..12}; do
+            count="$(gh api "repos/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}/artifacts?per_page=100" \
+              --jq '[.artifacts[] | select(.name == "github-pages" and .expired == false)] | length' 2>/dev/null || echo 0)"
+            echo "Artifact availability check $attempt/12: $count matching github-pages artifact(s)"
+            if [[ "$count" == "1" ]]; then
+              echo 'Verified: exactly one github-pages artifact is available.'
+              exit 0
+            fi
+            if [[ "$count" != "0" ]]; then
+              echo 'ERROR: duplicate github-pages artifacts; start a NEW workflow run instead of re-running all jobs.'
+              exit 1
+            fi
+            sleep 5
+          done
+          echo 'ERROR: uploaded github-pages artifact is not visible to the API. Deployment was NOT attempted.'
+          exit 1
+
       - name: Deploy verified website
         id: deployment
         uses: actions/deploy-pages@v4
+        with:
+          artifact_name: github-pages
