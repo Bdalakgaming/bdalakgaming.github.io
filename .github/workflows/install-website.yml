@@ -1,0 +1,66 @@
+name: Install BDALAK Website
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  install:
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - name: Download website from Google Drive
+        run: |
+          python3 -m pip install gdown
+          gdown "1aZRcwqyDiURkUlo9f8q1ck6xsTvcv6va" \
+            -O /tmp/website.zip
+
+      - name: Verify and extract website
+        run: |
+          python3 - <<'PY'
+          import zipfile
+          import pathlib
+          import hashlib
+          import stat
+
+          archive = pathlib.Path("/tmp/website.zip")
+          expected = "f9fe0cdc72065ef2a7623686f842b339a795b6020937f05bb68af59617a815b4"
+
+          assert hashlib.sha256(archive.read_bytes()).hexdigest() == expected, "Checksum mismatch"
+
+          with zipfile.ZipFile(archive) as z:
+              assert z.testzip() is None
+
+              for item in z.infolist():
+                  p = pathlib.PurePosixPath(item.filename)
+                  assert not p.is_absolute()
+                  assert ".." not in p.parts
+                  assert not stat.S_ISLNK(item.external_attr >> 16)
+                  assert (
+                      str(p) in {"index.html", "styles.css", "404.html"}
+                      or p.parts[0] in {"assets", "games", "about", "play"}
+                  ), f"Unexpected file: {p}"
+
+              z.extractall(".")
+
+          print("Website extracted successfully")
+          PY
+
+      - name: Save website to main
+        run: |
+          git config user.name "BDALAK Website Installer"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+
+          if git diff --cached --quiet; then
+            echo "Website already installed"
+          else
+            git commit -m "Install BDALAK Website V015"
+            git push origin main
+          fi
