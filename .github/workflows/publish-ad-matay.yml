@@ -168,3 +168,22 @@ jobs:
         uses: actions/deploy-pages@v4
         with:
           artifact_name: github-pages
+      - name: Verify live game files
+        shell: bash
+        run: |
+          set -euo pipefail
+          BASE="https://www.bdalak-gaming.co.il"
+          for FILE in build.txt index.html game-template.txt assets-01.json; do
+            echo "===== $FILE ====="
+            curl -sSL --max-time 60 \
+              -D /tmp/headers \
+              -o /tmp/response \
+              "$BASE/ad-matay/$FILE?check=$GITHUB_RUN_ID"
+            cat /tmp/headers
+            echo "File size:"
+            wc -c /tmp/response
+            echo "First 300 bytes:"
+            head -c 300 /tmp/response
+            echo
+          done
+
