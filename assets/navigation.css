@@ -1,0 +1,7 @@
+.campaign-nav{max-width:1600px;margin:auto;position:relative;display:flex;direction:ltr;align-items:center;justify-content:space-between;aspect-ratio:16.48;background:url('/assets/campaign-header.webp') center/100% 100% no-repeat}.campaign-nav .brand{width:30%;height:100%;display:block}.campaign-nav nav{width:62%;height:100%;display:flex;direction:rtl;align-items:stretch;padding:0 2%}.campaign-nav nav a{flex:1;display:grid;place-items:center;font-weight:bold;font-size:clamp(12px,1.6vw,26px);color:#f5eddb;background:#141713; text-shadow:0 2px 3px #000;border-block:1px solid #74684e;margin:1.2% 0}.campaign-nav nav a+a{border-right:1px solid #82765a}.campaign-nav nav a[aria-current],.campaign-nav nav a:hover{color:#ffd36a}
+@media(max-width:700px){.campaign-nav{aspect-ratio:auto;min-height:65px;background:#191b12}.campaign-nav .brand{width:25%;background:url('/assets/studio-wordmark.webp') center/contain no-repeat}.campaign-nav nav{width:75%;min-height:65px}}
+.campaign-nav nav a:focus-visible{outline-offset:-4px}
+.home-page .campaign-nav{margin-bottom:14px}
+.home-page{padding:0}.home-page main,.home-page footer{width:calc(100% - 2 * clamp(12px,2vw,36px))}.home-page .campaign-nav{margin-bottom:14px}
+
+.skip:focus{position:fixed;z-index:1000;right:12px;top:8px;color:white}.campaign-nav .brand:focus-visible{outline-offset:-4px}
