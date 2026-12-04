@@ -5,3 +5,50 @@ body{padding:0}.campaign-nav{display:flex;flex-direction:column;aspect-ratio:aut
 @media(max-width:900px){.actions>*{min-width:0}.actions .btn{gap:3px;font-size:13px}.actions .btn img{width:26px}.hero-content{min-width:0;width:100%}.hero h1{max-width:100%}.games h2{gap:8px}.cards,.game{min-width:0}.campaign-nav{width:100%}.campaign-nav nav a{min-width:0}.home-page{overflow-wrap:anywhere}.hero .hero-art{max-width:100%}}
 @media(max-width:360px){.games h2 img{width:130px}.hero h1 .original-title{width:80%}.actions{grid-template-columns:1fr}.home-page footer{justify-content:center}.copy h3 img{max-width:100%}.hero-content{left:auto;right:auto}.home-page main{overflow:hidden}}
 @media(min-width:901px) and (max-width:1100px){.home-page .cards{grid-template-columns:repeat(2,minmax(0,1fr))}.home-page .game{min-width:0}.home-page .hero-content{max-width:92%}}
+/* V017: mobile art direction, desktop untouched */
+.mobile-battle-title{display:none}
+@media(max-width:900px){
+body.home-page,body.campaign-page{background:#080b0c;color:#eee9df;overflow-x:hidden}
+.campaign-nav{background:radial-gradient(ellipse at 50% 0,#4c3824 0,transparent 65%),linear-gradient(110deg,#0b141c,#161710 55%,#21170c);padding:13px 12px 0;gap:6px;border:0;border-bottom:1px solid #9e8050;box-shadow:0 4px 20px #0008;min-height:0}
+.campaign-nav .brand{width:245px;height:72px;background:url('/assets/mobile-wordmark.webp') center/contain no-repeat;filter:drop-shadow(0 3px 5px #000)}
+.campaign-nav nav{display:flex;justify-content:space-between;gap:0;min-height:0}
+.campaign-nav nav a,.campaign-nav nav a+a{background:none;border:0;margin:0;padding:9px 3px;min-height:44px;font-size:13px;position:relative;white-space:nowrap}
+.campaign-nav nav a[aria-current]{border:0;color:#f2c775}.campaign-nav nav a[aria-current]:after{content:'';position:absolute;bottom:0;left:15%;right:15%;height:2px;background:#e7ad53;box-shadow:0 0 9px #e7ad53}
+.home-page .campaign-nav{margin:0}.home-page main,.home-page footer{width:100%}
+.hero{border:0;display:block;position:relative;min-height:0;aspect-ratio:auto;background:#080b0c;isolation:isolate}
+.hero .hero-art{position:relative;z-index:-2;display:block;aspect-ratio:1/1.05;object-fit:cover;object-position:50% 30%;height:auto;width:100%}
+.hero:after{background:linear-gradient(0deg,#080b0c 0%,#080b0c 14%,transparent 62%)}
+.hero-content{position:relative;inset:auto;margin:-104px 0 0;padding:0 18px 18px;background:none;width:100%;text-align:center}
+.hero h1 .original-title{width:min(78%,340px);margin:0 auto 18px;filter:drop-shadow(0 4px 8px #000)}
+.actions{display:grid;grid-template-columns:1fr 1fr;gap:9px}.actions .btn,.copy .btn,.world-link{border:0;border-radius:0;clip-path:polygon(9px 0,100% 0,100% calc(100% - 9px),calc(100% - 9px) 100%,0 100%,0 9px);background:linear-gradient(115deg,var(--tint,#333b29),#11171b 85%);box-shadow:inset 0 0 0 1px var(--accent,#a28b55),inset 0 3px 0 #ffffff22;min-height:54px;font-size:15px;text-shadow:0 2px 3px #000}
+.actions .btn img{width:44px;height:40px}.actions .blue img{content:url('/assets/ad-matay-transparent.webp')}
+.games{padding:0 12px 16px}.games h2{margin:15px 0 20px;gap:12px}.games h2 img{width:190px}.games h2:before,.games h2:after{background:linear-gradient(90deg,transparent,#b18b4d,transparent)}
+.cards{gap:17px}.game{border:0;aspect-ratio:1.25;min-height:0;clip-path:polygon(13px 0,100% 0,100% calc(100% - 13px),calc(100% - 13px) 100%,0 100%,0 13px);box-shadow:inset 0 0 0 1px var(--accent)}.game>img{object-position:center}.copy{padding:18px;background:linear-gradient(0deg,#05080b 0%,#05080bdd 34%,transparent 100%)}.copy h3 img{width:180px}.copy p{margin:8px 0 12px}.copy .btn{min-height:44px;padding:8px 18px}
+.mobile-ad-art{min-height:0;aspect-ratio:1.1;background:linear-gradient(0deg,#080b0c 0%,transparent 60%),url('/assets/about-menash.webp') center 25%/cover;align-items:flex-end;padding:15px}.mobile-ad-art img{width:66%;filter:drop-shadow(0 3px 8px #000)}
+.mobile-ad-copy{padding:0 24px 24px}.mobile-ad-copy h1{margin:8px auto 14px}.mobile-ad-copy h1 img{width:210px;max-width:85%;height:auto}.mobile-ad-copy p{line-height:1.8;color:#ddd8cb}.mobile-play{background:none;border:0;padding:0;margin:20px auto 0;max-width:340px}.mobile-play img{display:block;width:100%;clip-path:polygon(5% 0,95% 0,100% 50%,95% 100%,5% 100%,0 50%)}
+.mobile-platforms{background:linear-gradient(120deg,#20271b,#0a0d0d);border-block:1px solid #806b43;padding:24px}.mobile-platforms h2{color:#e7c37b}.mobile-platforms div{border-color:#a48b5144}
+.battle-hero{aspect-ratio:auto;min-height:0}.battle-hero:before{height:auto;aspect-ratio:1.2;background:linear-gradient(0deg,#080b0c,transparent 55%),url('/assets/bohan-card.jpg') 25% center/cover}.battle-copy{position:relative;margin-top:-25px;padding:0 24px 25px;background:none}.battle-copy h1{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}.mobile-battle-title{display:block;width:235px;max-width:90%;margin:0 auto 20px}.battle-strip{background:linear-gradient(110deg,#24291b,#0c100e);border-block:1px solid #947a46;padding:22px 12px}.battle-strip strong{color:#efc77b}.battle-strip span{line-height:1.5}
+.studio-intro{background:#080b0c;border:0}.studio-portrait{min-height:0;aspect-ratio:1.15;background:linear-gradient(0deg,#080b0c,transparent 65%),url('/assets/about-menash.webp') center 23%/cover}.studio-copy{padding:0 24px 24px;margin-top:-20px}.studio-copy h1,.world-copy h2{color:#e9c580;text-shadow:0 2px 6px #000}.studio-title{width:250px;margin:0 auto 20px}.studio-world{background:linear-gradient(145deg,#22271a,#080b0c);border-block:1px solid #79663d}.world-link.ad{background:linear-gradient(120deg,#263b3c,#10191a)}.world-link.ad img{content:url('/assets/ad-matay-transparent.webp')}.world-link{padding:12px 16px}.home-page footer,.campaign-page footer{padding:20px 16px;border-top:1px solid #64543a;margin:0 auto;color:#a9a69d}
+}
+/* V108 — sculpted mobile controls */
+@media(max-width:900px){
+.actions{gap:13px;padding:4px 2px 10px;direction:rtl}
+.actions .btn,.copy .btn,.world-link{--metal:#7799ad;--edge:#b6d6e7;--dark:#101c28;--mid:#344e61;position:relative;isolation:isolate;clip-path:none;border:1px solid var(--metal);border-top-color:var(--edge);border-radius:8px;background:linear-gradient(180deg,#ffffff24 0%,transparent 45%,#0005 49%,#0008 100%),repeating-linear-gradient(115deg,#ffffff05 0 1px,transparent 1px 4px),linear-gradient(120deg,var(--mid),var(--dark));box-shadow:inset 0 0 0 3px #070a0e99,inset 0 0 0 4px #ffffff24,inset 0 2px 3px #ffffff55,0 4px 0 #080b0d,0 6px 0 #35414a,0 10px 13px #000e,0 0 14px #668fa52b;color:#f4f7fa;text-shadow:0 2px 2px #000,0 3px 6px #000;font-weight:800;transition:transform .12s,filter .12s,box-shadow .12s;}
+.actions .gold,.copy .gold,.world-link.battle{--metal:#a47b3f;--edge:#ffe0a0;--dark:#25190e;--mid:#70512a;box-shadow:inset 0 0 0 3px #100b0799,inset 0 0 0 4px #ffffff24,inset 0 2px 3px #ffffff55,0 4px 0 #0a0805,0 6px 0 #584323,0 10px 13px #000e,0 0 14px #c99a4730;color:#fff0d2}
+.actions .btn:before,.copy .btn:before,.world-link:before{content:'';position:absolute;inset:5px 8px auto;height:1px;background:linear-gradient(90deg,transparent,var(--edge),transparent);pointer-events:none}
+.actions .btn{min-height:72px;padding:10px 8px;gap:5px;font-size:14px;line-height:1.2;overflow-wrap:normal}.actions .btn img{width:46px;height:46px;filter:drop-shadow(0 3px 2px #000) drop-shadow(0 5px 6px #000b)}.actions .btn span,.copy .btn span{font-size:25px;color:var(--edge);line-height:1}.copy .btn{min-height:49px;margin-bottom:7px;padding:9px 19px}.copy{padding-bottom:23px}.world-link{min-height:76px;margin-bottom:8px}.world-link img{filter:drop-shadow(0 4px 5px #000)}
+.mobile-play{position:relative;filter:drop-shadow(0 5px 0 #1b1b0e) drop-shadow(0 10px 8px #000) drop-shadow(0 0 9px #b7a05a55);transition:transform .12s,filter .12s}.mobile-play img{clip-path:none;border-radius:5px}
+.actions .btn:active,.copy .btn:active,.world-link:active,.mobile-play:active{transform:translateY(4px);filter:brightness(1.25)}
+.campaign-nav nav a[aria-current]{text-shadow:0 2px 4px #000,0 0 12px #e7ad5366}
+}
+
+.game-pitch{display:none}
+@media(max-width:900px){
+.home-page .game{min-height:300px;aspect-ratio:1.23}
+.game-pitch{display:block;position:absolute;z-index:1;top:13px;width:48%;padding:9px 8px;direction:rtl;text-align:right;color:#f1f3f5;font-size:clamp(11px,3.25vw,15px);line-height:1.42;text-shadow:0 2px 3px #000,0 0 8px #000,0 0 14px #000;overflow-wrap:normal}
+.game.blue .game-pitch{left:7px;background:radial-gradient(ellipse at center,#06111bc9,transparent 78%)}
+.game.gold .game-pitch{right:7px;background:radial-gradient(ellipse at center,#21180dc9,transparent 78%)}
+.game-pitch strong,.game-pitch b{display:block;color:#c1e5ff;font-size:1.1em;font-weight:800;line-height:1.3}.game.gold .game-pitch strong,.game.gold .game-pitch b{color:#ffdc94}.game-pitch p{margin:7px 0}.game-pitch b{margin-top:7px}.game.gold .copy{padding-top:0}.game.gold .game-pitch{top:7px}.game.gold .game-pitch p{margin:5px 0}
+@media(max-width:360px){.home-page .game{min-height:325px}.game-pitch{font-size:12px;width:51%}}
+}
+@media(max-width:900px){.home-page .game{min-height:330px;aspect-ratio:1.12}.game-pitch{padding:5px 6px}.game.blue .game-pitch{top:10px}.game.gold .game-pitch{top:5px}}
