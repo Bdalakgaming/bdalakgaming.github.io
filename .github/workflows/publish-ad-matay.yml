@@ -1,6 +1,5 @@
 name: Publish BDALAK site + Ad Matay
 
-# Explicitly select which published release is deployed.
 on:
   release:
     types: [published]
@@ -24,9 +23,9 @@ concurrency:
 
 jobs:
   build:
-    # Only published BDALAK tags can trigger a release-driven deployment.
     if: github.event_name != 'release' || startsWith(github.event.release.tag_name, 'ad-matay-v')
     runs-on: ubuntu-latest
+
     steps:
       - name: Check out CURRENT website from main
         uses: actions/checkout@v4
@@ -41,10 +40,12 @@ jobs:
         run: |
           set -euo pipefail
           TAG="${EVENT_TAG:-${INPUT_TAG:-}}"
+
           if [[ ! "$TAG" =~ ^ad-matay-v[0-9]+$ ]]; then
             echo "ERROR: Invalid release tag: '$TAG'"
             exit 1
           fi
+
           echo "RELEASE_TAG=$TAG" >> "$GITHUB_ENV"
           echo "GAME_VERSION=${TAG##*v}" >> "$GITHUB_ENV"
           echo "Publishing exact release $TAG"
@@ -53,12 +54,33 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
+
           mkdir -p "$RUNNER_TEMP/site"
-          rsync -a --exclude='.git/' --exclude='.github/' --exclude='ad-matay/' ./ "$RUNNER_TEMP/site/"
-          test -s "$RUNNER_TEMP/site/index.html" || { echo 'ERROR: site root index.html missing'; exit 1; }
-          # Match the live domain shown under Settings > Pages.
+
+          rsync -a \
+            --exclude='/.git/' \
+            --exclude='/.github/' \
+            --exclude='/ad-matay/' \
+            --exclude='/BDALAK_Web_*.zip' \
+            ./ "$RUNNER_TEMP/site/"
+
+          for FILE in \
+            index.html \
+            games/ad-matay/index.html \
+            games/battle-drill/index.html \
+            about/index.html \
+            play/ad-matay/index.html
+          do
+            test -s "$RUNNER_TEMP/site/$FILE" || {
+              echo "ERROR: Missing website page: $FILE"
+              exit 1
+            }
+            echo "Verified website page: $FILE"
+          done
+
           printf 'www.bdalak-gaming.co.il\n' > "$RUNNER_TEMP/site/CNAME"
           touch "$RUNNER_TEMP/site/.nojekyll"
+
           rm -rf "$RUNNER_TEMP/site/ad-matay"
 
       - name: Download published ZIP and verify its contents
@@ -67,65 +89,137 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          gh release download "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY" \
-            --pattern 'ad-matay-web.zip' --dir "$RUNNER_TEMP"
-          test -s "$RUNNER_TEMP/ad-matay-web.zip" || { echo 'ERROR: Missing release ZIP'; exit 1; }
+
+          gh release download "$RELEASE_TAG" \
+            --repo "$GITHUB_REPOSITORY" \
+            --pattern 'ad-matay-web.zip' \
+            --dir "$RUNNER_TEMP"
+
+          test -s "$RUNNER_TEMP/ad-matay-web.zip"
+
           python3 - <<'PY'
-          import os, pathlib, re, zipfile
+          import os
+          import pathlib
+          import zipfile
+          import shutil
+          import stat
+
           root = pathlib.Path(os.environ['RUNNER_TEMP'])
           site = root / 'site'
           archive = root / 'ad-matay-web.zip'
           version = os.environ['GAME_VERSION']
+
           expected = {
               'ad-matay/index.html',
               'ad-matay/game-template.txt',
               *{f'ad-matay/assets-{i:02d}.json' for i in range(1, 6)},
           }
+
           with zipfile.ZipFile(archive) as z:
               files = set(z.namelist())
+
               if not expected.issubset(files):
-                  raise SystemExit(f'ERROR: ZIP missing files: {sorted(expected - files)}')
-              if any(not n.startswith('ad-matay/') or '..' in pathlib.PurePosixPath(n).parts for n in files):
-                  raise SystemExit('ERROR: unexpected ZIP paths')
-              template = z.read('ad-matay/game-template.txt').decode('utf-8')
+                  raise SystemExit(
+                      f'ERROR: ZIP missing files: {sorted(expected - files)}'
+                  )
+
+              for item in z.infolist():
+                  p = pathlib.PurePosixPath(item.filename)
+                  if (
+                      not item.filename.startswith('ad-matay/')
+                      or '..' in p.parts
+                      or p.is_absolute()
+                      or stat.S_ISLNK(item.external_attr >> 16)
+                  ):
+                      raise SystemExit('ERROR: unexpected ZIP paths')
+
+              template = z.read(
+                  'ad-matay/game-template.txt'
+              ).decode('utf-8')
+
               if not template.startswith(f'<!-- V{version}:'):
-                  raise SystemExit(f'ERROR: Requested V{version}, but source does not identify that version')
-              loader = z.read('ad-matay/index.html').decode('utf-8')
+                  raise SystemExit(
+                      f'ERROR: Requested V{version}, but source does not identify that version'
+                  )
+
+              loader = z.read(
+                  'ad-matay/index.html'
+              ).decode('utf-8')
+
               if f'| V{version} |' not in loader:
-                  raise SystemExit(f'ERROR: Loader title does not identify V{version}')
-              # V319 and some earlier builds place a version comment before <!doctype>.
-              # The old loader incorrectly rejected them as invalid game HTML.
+                  raise SystemExit(
+                      f'ERROR: Loader title does not identify V{version}'
+                  )
+
               old = r'if(!/^<!doctype html>/i.test(original))'
               new = r'if(!/^\s*(?:<!--[\s\S]*?-->\s*)*<!doctype html>/i.test(original))'
+
               if old in loader:
                   loader = loader.replace(old, new)
-                  print('Repaired loader: allow version comments before <!doctype>')
+                  print('Repaired loader validation')
               elif new not in loader:
-                  raise SystemExit('ERROR: unrecognized loader validation; refusing unsafe deployment')
+                  raise SystemExit(
+                      'ERROR: unrecognized loader validation'
+                  )
+
               for name in sorted(files):
                   if name.endswith('/'):
                       continue
+
                   dest = site / name
                   dest.parent.mkdir(parents=True, exist_ok=True)
+
                   if name == 'ad-matay/index.html':
                       dest.write_text(loader, encoding='utf-8')
                   else:
                       with z.open(name) as src, dest.open('wb') as target:
-                          import shutil
                           shutil.copyfileobj(src, target)
-          if not (site / 'ad-matay/index.html').is_file():
-              raise SystemExit('ERROR: game entrypoint is missing from deployed site')
-          print(f'Verified V{version}; game will deploy to /ad-matay/index.html')
+
+          for name in expected:
+              if not (site / name).is_file():
+                  raise SystemExit(f'ERROR: Missing game file: {name}')
+
+          print(f'Verified V{version}')
           PY
+
           ZIP_HASH="$(sha256sum "$RUNNER_TEMP/ad-matay-web.zip" | cut -d' ' -f1)"
+
           printf 'V%s\nRelease: %s\nSHA256: %s\nRun: %s\n' \
-            "$GAME_VERSION" "$RELEASE_TAG" "$ZIP_HASH" "$GITHUB_RUN_ID" \
+            "$GAME_VERSION" \
+            "$RELEASE_TAG" \
+            "$ZIP_HASH" \
+            "$GITHUB_RUN_ID" \
             > "$RUNNER_TEMP/site/ad-matay/build.txt"
-          echo "READY TO DEPLOY: V$GAME_VERSION at /ad-matay/"
-          find "$RUNNER_TEMP/site/ad-matay" -maxdepth 1 -type f -printf '%f\n' | sort
+
+          echo "READY TO DEPLOY: V$GAME_VERSION"
+
+          find "$RUNNER_TEMP/site/ad-matay" \
+            -maxdepth 1 -type f -printf '%f\n' | sort
+
+      - name: Verify complete website before deployment
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          for FILE in \
+            index.html \
+            games/ad-matay/index.html \
+            games/battle-drill/index.html \
+            about/index.html \
+            play/ad-matay/index.html \
+            ad-matay/index.html \
+            ad-matay/build.txt
+          do
+            test -s "$RUNNER_TEMP/site/$FILE" || {
+              echo "ERROR: Missing $FILE"
+              exit 1
+            }
+            echo "OK: $FILE"
+          done
 
       - name: Configure GitHub Pages
         uses: actions/configure-pages@v5
+
       - name: Upload verified website artifact
         uses: actions/upload-pages-artifact@v4
         with:
@@ -136,9 +230,11 @@ jobs:
     name: Publish verified website
     needs: build
     runs-on: ubuntu-latest
+
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
+
     steps:
       - name: Wait until GitHub indexes the uploaded artifact
         env:
@@ -146,21 +242,27 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
+
           for attempt in {1..12}; do
             count="$(gh api "repos/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}/artifacts?per_page=100" \
               --jq '[.artifacts[] | select(.name == "github-pages" and .expired == false)] | length' 2>/dev/null || echo 0)"
-            echo "Artifact availability check $attempt/12: $count matching github-pages artifact(s)"
+
+            echo "Artifact availability check $attempt/12: $count"
+
             if [[ "$count" == "1" ]]; then
-              echo 'Verified: exactly one github-pages artifact is available.'
+              echo "Verified artifact availability"
               exit 0
             fi
+
             if [[ "$count" != "0" ]]; then
-              echo 'ERROR: duplicate github-pages artifacts; start a NEW workflow run instead of re-running all jobs.'
+              echo "ERROR: Duplicate artifacts"
               exit 1
             fi
+
             sleep 5
           done
-          echo 'ERROR: uploaded github-pages artifact is not visible to the API. Deployment was NOT attempted.'
+
+          echo "ERROR: Artifact not available"
           exit 1
 
       - name: Deploy verified website
@@ -168,22 +270,45 @@ jobs:
         uses: actions/deploy-pages@v4
         with:
           artifact_name: github-pages
-      - name: Verify live game files
+
+      - name: Verify live website and game
         shell: bash
         run: |
           set -euo pipefail
+
           BASE="https://www.bdalak-gaming.co.il"
-          for FILE in build.txt index.html game-template.txt assets-01.json; do
+
+          for FILE in \
+            index.html \
+            games/ad-matay/index.html \
+            games/battle-drill/index.html \
+            about/index.html \
+            play/ad-matay/index.html \
+            ad-matay/index.html \
+            ad-matay/build.txt \
+            ad-matay/game-template.txt \
+            ad-matay/assets-01.json
+          do
             echo "===== $FILE ====="
-            curl -sSL --max-time 60 \
-              -D /tmp/headers \
-              -o /tmp/response \
-              "$BASE/ad-matay/$FILE?check=$GITHUB_RUN_ID"
-            cat /tmp/headers
-            echo "File size:"
+
+            curl --fail --silent --show-error \
+              --location \
+              --retry 5 \
+              --retry-delay 10 \
+              --retry-all-errors \
+              --max-time 120 \
+              "$BASE/$FILE?check=$GITHUB_RUN_ID" \
+              -o /tmp/response
+
+            test -s /tmp/response
             wc -c /tmp/response
-            echo "First 300 bytes:"
-            head -c 300 /tmp/response
-            echo
+
+            if [[ "$FILE" == "ad-matay/build.txt" ]]; then
+              cat /tmp/response
+              grep -Fx "Run: $GITHUB_RUN_ID" /tmp/response
+            fi
+
+            echo "OK: $FILE"
           done
 
+          echo "BDALAK WEBSITE DEPLOYMENT VERIFIED"
