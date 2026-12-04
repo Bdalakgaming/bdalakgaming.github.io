@@ -15,10 +15,10 @@ jobs:
         with:
           ref: main
 
-      - name: Download website V016
+      - name: Download website V109
         run: |
           python3 -m pip install gdown
-          gdown "1HQfYZFBg24c4D_f5HE9qNIsRbPEwD48C" \
+          gdown "1Vwac1zJ5TOAKFk453GBBpQ5pImiSYrQr" \
             -O /tmp/website.zip
 
       - name: Verify and extract website
@@ -30,7 +30,7 @@ jobs:
           import stat
 
           archive = pathlib.Path("/tmp/website.zip")
-          expected = "4b8433c726a7cda82acdc6a06b252023a57a8fd5bb30c19009b35581a4a5dc31"
+          expected = "912df934a713429ff237224c6e86a1840b1abdd3d6cca2044acd5ec8280f39c1"
 
           assert hashlib.sha256(archive.read_bytes()).hexdigest() == expected, "Checksum mismatch"
 
@@ -49,7 +49,7 @@ jobs:
 
               z.extractall(".")
 
-          print("Website V016 extracted successfully")
+          print("Website V109 extracted successfully")
           PY
 
       - name: Save website to main
@@ -61,6 +61,6 @@ jobs:
           if git diff --cached --quiet; then
             echo "Website already installed"
           else
-            git commit -m "Install BDALAK Website V016"
+            git commit -m "Install BDALAK Website V109"
             git push origin main
           fi
