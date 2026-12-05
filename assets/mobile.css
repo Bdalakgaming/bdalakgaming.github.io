@@ -10,7 +10,7 @@ body{padding:0}.campaign-nav{display:flex;flex-direction:column;aspect-ratio:aut
 @media(max-width:900px){
 body.home-page,body.campaign-page{background:#080b0c;color:#eee9df;overflow-x:hidden}
 .campaign-nav{background:radial-gradient(ellipse at 50% 0,#4c3824 0,transparent 65%),linear-gradient(110deg,#0b141c,#161710 55%,#21170c);padding:13px 12px 0;gap:6px;border:0;border-bottom:1px solid #9e8050;box-shadow:0 4px 20px #0008;min-height:0}
-.campaign-nav .brand{width:245px;height:72px;background:url('/assets/mobile-wordmark.webp') center/contain no-repeat;filter:drop-shadow(0 3px 5px #000)}
+.campaign-nav .brand{width:245px;height:72px;background:url('/assets/mobile-wordmark-v110.webp') center/contain no-repeat;filter:drop-shadow(0 3px 5px #000)}
 .campaign-nav nav{display:flex;justify-content:space-between;gap:0;min-height:0}
 .campaign-nav nav a,.campaign-nav nav a+a{background:none;border:0;margin:0;padding:9px 3px;min-height:44px;font-size:13px;position:relative;white-space:nowrap}
 .campaign-nav nav a[aria-current]{border:0;color:#f2c775}.campaign-nav nav a[aria-current]:after{content:'';position:absolute;bottom:0;left:15%;right:15%;height:2px;background:#e7ad53;box-shadow:0 0 9px #e7ad53}
