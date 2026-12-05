@@ -2,65 +2,137 @@ name: Install BDALAK Website
 
 on:
   workflow_dispatch:
+    inputs:
+      drive_link:
+        description: 'Google Drive ZIP link'
+        required: true
+        default: 'https://drive.google.com/file/d/11lMkWQ0s9oZgYnyONB4Y4_VcLPkJDQL6/view?usp=drivesdk'
+        type: string
+      version:
+        description: 'Website version'
+        required: true
+        default: '110'
+        type: string
+      sha256:
+        description: 'ZIP SHA256 checksum'
+        required: true
+        default: '5b4fa056709b4f418d5bb4359a7cab5ce2f6f5f9f6ce8feaa6dcb86282ae3409'
+        type: string
 
 permissions:
   contents: write
+
+concurrency:
+  group: install-bdalak-website
+  cancel-in-progress: false
 
 jobs:
   install:
     runs-on: ubuntu-latest
 
     steps:
-      - uses: actions/checkout@v4
+      - name: Checkout website repository
+        uses: actions/checkout@v4
         with:
           ref: main
 
-      - name: Download website V109
+      - name: Download website ZIP
+        env:
+          DRIVE_LINK: ${{ inputs.drive_link }}
         run: |
+          set -euo pipefail
           python3 -m pip install gdown
-          gdown "1Vwac1zJ5TOAKFk453GBBpQ5pImiSYrQr" \
-            -O /tmp/website.zip
+          gdown --fuzzy "$DRIVE_LINK" -O /tmp/website.zip
+          test -s /tmp/website.zip
 
       - name: Verify and extract website
+        env:
+          EXPECTED_HASH: ${{ inputs.sha256 }}
+          VERSION: ${{ inputs.version }}
         run: |
+          set -euo pipefail
+
           python3 - <<'PY'
+          import os
           import zipfile
           import pathlib
           import hashlib
           import stat
+          import re
+
+          version = os.environ["VERSION"]
+          assert re.fullmatch(r"[0-9]+", version)
 
           archive = pathlib.Path("/tmp/website.zip")
-          expected = "912df934a713429ff237224c6e86a1840b1abdd3d6cca2044acd5ec8280f39c1"
+          expected = os.environ["EXPECTED_HASH"].strip().lower()
+          actual = hashlib.sha256(archive.read_bytes()).hexdigest()
 
-          assert hashlib.sha256(archive.read_bytes()).hexdigest() == expected, "Checksum mismatch"
+          assert actual == expected, "Checksum mismatch"
+
+          print("SHA256 verified successfully")
+
+          required = {
+              "index.html",
+              "styles.css",
+              "404.html",
+              "games/ad-matay/index.html",
+              "games/battle-drill/index.html",
+              "about/index.html",
+              "play/ad-matay/index.html"
+          }
 
           with zipfile.ZipFile(archive) as z:
               assert z.testzip() is None
 
+              missing = required - set(z.namelist())
+              assert not missing, f"Missing files: {missing}"
+
               for item in z.infolist():
                   p = pathlib.PurePosixPath(item.filename)
+
                   assert not p.is_absolute()
                   assert ".." not in p.parts
                   assert not stat.S_ISLNK(item.external_attr >> 16)
+
                   assert (
-                      str(p) in {"index.html", "styles.css", "404.html"}
-                      or p.parts[0] in {"assets", "games", "about", "play"}
+                      str(p) in {
+                          "index.html",
+                          "styles.css",
+                          "404.html"
+                      }
+                      or p.parts[0] in {
+                          "assets",
+                          "games",
+                          "about",
+                          "play"
+                      }
                   ), f"Unexpected file: {p}"
 
               z.extractall(".")
 
-          print("Website V109 extracted successfully")
+          for name in sorted(required):
+              assert pathlib.Path(name).is_file()
+              print(f"Verified: {name}")
+
+          print(f"Website V{version} verified and extracted")
           PY
 
       - name: Save website to main
+        env:
+          VERSION: ${{ inputs.version }}
         run: |
+          set -euo pipefail
+
           git config user.name "BDALAK Website Installer"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add -A
+
+          git add -- index.html styles.css 404.html assets games about play
 
           if git diff --cached --quiet; then
             echo "Website already installed"
           else
-            git commit -m "Install BDALAK Website V109"
+            git commit -m "Install BDALAK Website V${VERSION}"
             git push origin main
           fi
+
+          echo "WEBSITE V${VERSION} INSTALLED SUCCESSFULLY"
