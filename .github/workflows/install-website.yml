@@ -41,9 +41,31 @@ jobs:
           DRIVE_LINK: ${{ inputs.drive_link }}
         run: |
           set -euo pipefail
-          python3 -m pip install gdown
-          gdown --fuzzy "$DRIVE_LINK" -O /tmp/website.zip
+
+          python3 -m pip install "gdown==6.5.2"
+
+          FILE_ID="$(python3 - <<'PY'
+          import os
+          import re
+
+          link = os.environ["DRIVE_LINK"].strip()
+          match = re.search(r"/file/d/([A-Za-z0-9_-]+)", link)
+
+          if match:
+              print(match.group(1))
+          elif re.fullmatch(r"[A-Za-z0-9_-]+", link):
+              print(link)
+          else:
+              raise SystemExit("Invalid Google Drive link")
+          PY
+          )"
+
+          echo "Google Drive file ID: $FILE_ID"
+
+          gdown "$FILE_ID" -O /tmp/website.zip
+
           test -s /tmp/website.zip
+          echo "Download completed successfully"
 
       - name: Verify and extract website
         env:
@@ -67,9 +89,10 @@ jobs:
           expected = os.environ["EXPECTED_HASH"].strip().lower()
           actual = hashlib.sha256(archive.read_bytes()).hexdigest()
 
-          assert actual == expected, "Checksum mismatch"
+          print("Expected SHA256:", expected)
+          print("Actual SHA256:", actual)
 
-          print("SHA256 verified successfully")
+          assert actual == expected, "Checksum mismatch"
 
           required = {
               "index.html",
