@@ -1,0 +1,33 @@
+{
+  "name": "בוחן מסלול",
+  "short_name": "בוחן מסלול",
+  "id": "com.Bdalak.BattleDrill",
+  "description": "",
+  "orientation": "portrait",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "black",
+  "categories": ["games", "entertainment"],
+  "icons": [{
+        "src": "6a583c53f472d61583166e149685749456d7aed44fcf0bbe936338a4cf62219c-bohan logo.webp",
+        "sizes": "36x36"
+      },{
+        "src": "6a583c53f472d61583166e149685749456d7aed44fcf0bbe936338a4cf62219c-bohan logo.webp",
+        "sizes": "48x48"
+      },{
+        "src": "6a583c53f472d61583166e149685749456d7aed44fcf0bbe936338a4cf62219c-bohan logo.webp",
+        "sizes": "72x72"
+      },{
+        "src": "6a583c53f472d61583166e149685749456d7aed44fcf0bbe936338a4cf62219c-bohan logo.webp",
+        "sizes": "96x96"
+      },{
+        "src": "6a583c53f472d61583166e149685749456d7aed44fcf0bbe936338a4cf62219c-bohan logo.webp",
+        "sizes": "144x144"
+      },{
+        "src": "6a583c53f472d61583166e149685749456d7aed44fcf0bbe936338a4cf62219c-bohan logo.webp",
+        "sizes": "192x192"
+      },{
+        "src": "f604f08c9598e11d6770f598bb42576aefa73abd5a33e28a07f2807af1d76343-bohan logo.png",
+        "sizes": "512x512"
+      }]
+}
