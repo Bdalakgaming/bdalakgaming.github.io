@@ -1,0 +1,83 @@
+name: Install Battle Drill V003
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: install-battle-drill
+  cancel-in-progress: false
+
+jobs:
+  install:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Download game from Google Drive
+        run: |
+          python -m pip install gdown
+          gdown 1LS-_sy1Av2f-L5kKOGNkli-inTkpzd8J -O "$RUNNER_TEMP/BattleDrill_V003.zip"
+
+      - name: Install game and update its page
+        run: |
+          python - "$RUNNER_TEMP/BattleDrill_V003.zip" <<'PYTHON'
+          from pathlib import Path, PurePosixPath
+          import zipfile, hashlib, sys, shutil
+
+          source = Path(sys.argv[1])
+          assert hashlib.file_digest(source.open('rb'), 'sha256').hexdigest() == '31418c36636e6f09f3eae2566c45ee808057da7806aa8a004a6b615e7c8303a2', 'Wrong game ZIP'
+
+          page = Path('games/battle-drill/index.html')
+          html = page.read_text(encoding='utf-8')
+
+          assert Path('assets/campaign-play.webp').is_file(), 'Missing existing play artwork'
+
+          marker = '<p class="tag">משחק למכשירים ניידים</p>'
+          button = '<p class="tag">משחק למכשירים ניידים</p><a id="battle-drill-play" href="/battle-drill/index.html?site=111" aria-label="שחק עכשיו בבוחן מסלול בדפדפן"><img src="/assets/campaign-play.webp" alt="שחק עכשיו בדפדפן" width="639" height="122"></a>'
+          style = '<style id="battle-drill-play-style">#battle-drill-play{display:block;width:min(100%,390px);margin:16px auto 0;transition:filter .2s}#battle-drill-play img{display:block;width:100%;height:auto}#battle-drill-play:hover{filter:brightness(1.2)}#battle-drill-play:focus-visible{outline:3px solid #f2d58f;outline-offset:4px}@media(min-width:901px){.battle-hero{min-height:410px}}@media(max-width:900px){#battle-drill-play{margin-top:20px;max-width:340px}}</style>'
+
+          if 'id="battle-drill-play"' not in html:
+              assert html.count(marker) == 1, 'Battle Drill page changed; refusing to overwrite it'
+              html = html.replace(marker, button, 1).replace('</head>', style+'</head>', 1)
+
+          assert 'href="/battle-drill/index.html?site=111"' in html
+
+          alias = Path('play/battle-drill/index.html')
+
+          with zipfile.ZipFile(source) as z:
+              assert z.testzip() is None
+              names = z.namelist()
+              assert 'index.html' in names and 'data.js' in names
+              assert all(not PurePosixPath(n).is_absolute() and '..' not in PurePosixPath(n).parts and '\\' not in n for n in names)
+              target = Path('battle-drill')
+              if target.exists():
+                  shutil.rmtree(target)
+              z.extractall(target)
+
+          page.write_text(html, encoding='utf-8')
+          alias.parent.mkdir(parents=True, exist_ok=True)
+          alias.write_text('<!doctype html><html lang="he" dir="rtl"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="refresh" content="0;url=/battle-drill/index.html?site=111"><title>בוחן מסלול</title><a href="/battle-drill/index.html?site=111">פתח את המשחק</a></html>\n', encoding='utf-8')
+
+          print('Battle Drill V003 installed; website page updated.')
+          PYTHON
+
+      - name: Commit only Battle Drill changes
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -- games/battle-drill/index.html play/battle-drill/index.html battle-drill/
+          if git diff --cached --quiet; then
+            echo "Already installed"
+          else
+            git commit -m "Install Battle Drill V003 - website V111"
+            git push origin HEAD:main
+          fi
