@@ -26,207 +26,207 @@
         
 	</style>
     <!-- Libs and GDJS core files : -->
-		<script src="libs/jshashtable.js" crossorigin="anonymous"></script>
-	<script src="logger.js" crossorigin="anonymous"></script>
-	<script src="gd.js" crossorigin="anonymous"></script>
-	<script src="libs/rbush.js" crossorigin="anonymous"></script>
-	<script src="AsyncTasksManager.js" crossorigin="anonymous"></script>
-	<script src="inputmanager.js" crossorigin="anonymous"></script>
-	<script src="inputfocusmanager.js" crossorigin="anonymous"></script>
-	<script src="jsonmanager.js" crossorigin="anonymous"></script>
-	<script src="Model3DManager.js" crossorigin="anonymous"></script>
-	<script src="ResourceLoader.js" crossorigin="anonymous"></script>
-	<script src="ResourceCache.js" crossorigin="anonymous"></script>
-	<script src="timemanager.js" crossorigin="anonymous"></script>
-	<script src="polygon.js" crossorigin="anonymous"></script>
-	<script src="runtimeobject.js" crossorigin="anonymous"></script>
-	<script src="profiler.js" crossorigin="anonymous"></script>
-	<script src="RuntimeInstanceContainer.js" crossorigin="anonymous"></script>
-	<script src="runtimescene.js" crossorigin="anonymous"></script>
-	<script src="scenestack.js" crossorigin="anonymous"></script>
-	<script src="force.js" crossorigin="anonymous"></script>
-	<script src="RuntimeLayer.js" crossorigin="anonymous"></script>
-	<script src="layer.js" crossorigin="anonymous"></script>
-	<script src="RuntimeCustomObjectLayer.js" crossorigin="anonymous"></script>
-	<script src="timer.js" crossorigin="anonymous"></script>
-	<script src="runtimewatermark.js" crossorigin="anonymous"></script>
-	<script src="named-easings-manager.js" crossorigin="anonymous"></script>
-	<script src="runtimegame.js" crossorigin="anonymous"></script>
-	<script src="variable.js" crossorigin="anonymous"></script>
-	<script src="variablescontainer.js" crossorigin="anonymous"></script>
-	<script src="oncetriggers.js" crossorigin="anonymous"></script>
-	<script src="runtimebehavior.js" crossorigin="anonymous"></script>
-	<script src="SpriteAnimator.js" crossorigin="anonymous"></script>
-	<script src="spriteruntimeobject.js" crossorigin="anonymous"></script>
-	<script src="affinetransformation.js" crossorigin="anonymous"></script>
-	<script src="CustomRuntimeObjectInstanceContainer.js" crossorigin="anonymous"></script>
-	<script src="CustomRuntimeObject.js" crossorigin="anonymous"></script>
-	<script src="CustomRuntimeObject2D.js" crossorigin="anonymous"></script>
-	<script src="indexeddb.js" crossorigin="anonymous"></script>
-	<script src="events-tools/commontools.js" crossorigin="anonymous"></script>
-	<script src="events-tools/variabletools.js" crossorigin="anonymous"></script>
-	<script src="events-tools/runtimescenetools.js" crossorigin="anonymous"></script>
-	<script src="events-tools/inputtools.js" crossorigin="anonymous"></script>
-	<script src="events-tools/objecttools.js" crossorigin="anonymous"></script>
-	<script src="events-tools/cameratools.js" crossorigin="anonymous"></script>
-	<script src="events-tools/soundtools.js" crossorigin="anonymous"></script>
-	<script src="events-tools/storagetools.js" crossorigin="anonymous"></script>
-	<script src="events-tools/stringtools.js" crossorigin="anonymous"></script>
-	<script src="events-tools/windowtools.js" crossorigin="anonymous"></script>
-	<script src="events-tools/networktools.js" crossorigin="anonymous"></script>
-	<script src="splash/gd-logo-light.js" crossorigin="anonymous"></script>
-	<script src="pixi-renderers/pixi.js" crossorigin="anonymous"></script>
-	<script src="pixi-renderers/pixi-filters-tools.js" crossorigin="anonymous"></script>
-	<script src="pixi-renderers/runtimegame-pixi-renderer.js" crossorigin="anonymous"></script>
-	<script src="pixi-renderers/runtimescene-pixi-renderer.js" crossorigin="anonymous"></script>
-	<script src="pixi-renderers/layer-pixi-renderer.js" crossorigin="anonymous"></script>
-	<script src="pixi-renderers/pixi-image-manager.js" crossorigin="anonymous"></script>
-	<script src="pixi-renderers/pixi-bitmapfont-manager.js" crossorigin="anonymous"></script>
-	<script src="pixi-renderers/spriteruntimeobject-pixi-renderer.js" crossorigin="anonymous"></script>
-	<script src="pixi-renderers/CustomRuntimeObject2DPixiRenderer.js" crossorigin="anonymous"></script>
-	<script src="pixi-renderers/DebuggerPixiRenderer.js" crossorigin="anonymous"></script>
-	<script src="pixi-renderers/loadingscreen-pixi-renderer.js" crossorigin="anonymous"></script>
-	<script src="pixi-renderers/pixi-effects-manager.js" crossorigin="anonymous"></script>
-	<script src="howler-sound-manager/howler.min.js" crossorigin="anonymous"></script>
-	<script src="howler-sound-manager/howler-sound-manager.js" crossorigin="anonymous"></script>
-	<script src="fontfaceobserver-font-manager/fontfaceobserver.js" crossorigin="anonymous"></script>
-	<script src="fontfaceobserver-font-manager/fontfaceobserver-font-manager.js" crossorigin="anonymous"></script>
-	<script src="Extensions/3D/Scene3DTools.js" crossorigin="anonymous"></script>
-	<script src="Extensions/AnchorBehavior/anchorruntimebehavior.js" crossorigin="anonymous"></script>
-	<script src="Extensions/BitmapText/bitmaptextruntimeobject-pixi-renderer.js" crossorigin="anonymous"></script>
-	<script src="Extensions/BitmapText/bitmaptextruntimeobject.js" crossorigin="anonymous"></script>
-	<script src="Extensions/PanelSpriteObject/panelspriteruntimeobject-pixi-renderer.js" crossorigin="anonymous"></script>
-	<script src="Extensions/PanelSpriteObject/panelspriteruntimeobject.js" crossorigin="anonymous"></script>
-	<script src="Extensions/PathfindingBehavior/PathTools.js" crossorigin="anonymous"></script>
-	<script src="Extensions/PathfindingBehavior/pathfindingobstacleruntimebehavior.js" crossorigin="anonymous"></script>
-	<script src="Extensions/PathfindingBehavior/pathfindingruntimebehavior.js" crossorigin="anonymous"></script>
-	<script src="Extensions/PlatformBehavior/platformerobjectruntimebehavior.js" crossorigin="anonymous"></script>
-	<script src="Extensions/PlatformBehavior/platformruntimebehavior.js" crossorigin="anonymous"></script>
-	<script src="Extensions/PlatformBehavior/platformtools.js" crossorigin="anonymous"></script>
-	<script src="Extensions/TextObject/textruntimeobject-pixi-renderer.js" crossorigin="anonymous"></script>
-	<script src="Extensions/TextObject/textruntimeobject.js" crossorigin="anonymous"></script>
-	<script src="Extensions/TiledSpriteObject/tiledspriteruntimeobject-pixi-renderer.js" crossorigin="anonymous"></script>
-	<script src="Extensions/TiledSpriteObject/tiledspriteruntimeobject.js" crossorigin="anonymous"></script>
-	<script src="Extensions/TopDownMovementBehavior/topdownmovementruntimebehavior.js" crossorigin="anonymous"></script>
-	<script src="Extensions/TweenBehavior/TweenManager.js" crossorigin="anonymous"></script>
-	<script src="Extensions/TweenBehavior/tweenruntimebehavior.js" crossorigin="anonymous"></script>
-	<script src="gdjs-evtsext__buttonstates__buttonanimationname.js" crossorigin="anonymous"></script>
-	<script src="gdjs-evtsext__buttonstates__buttonfsm.js" crossorigin="anonymous"></script>
-	<script src="gdjs-evtsext__camerashake__camerashake-func.js" crossorigin="anonymous"></script>
-	<script src="gdjs-evtsext__camerashake__create-func.js" crossorigin="anonymous"></script>
-	<script src="gdjs-evtsext__camerashake__delete-func.js" crossorigin="anonymous"></script>
-	<script src="gdjs-evtsext__camerashake__deleteall-func.js" crossorigin="anonymous"></script>
-	<script src="gdjs-evtsext__camerashake__frequency-func.js" crossorigin="anonymous"></script>
-	<script src="gdjs-evtsext__camerashake__isshaking-func.js" crossorigin="anonymous"></script>
-	<script src="gdjs-evtsext__camerashake__lacunarity-func.js" crossorigin="anonymous"></script>
-	<script src="gdjs-evtsext__camerashake__noise2d-func.js" crossorigin="anonymous"></script>
-	<script src="gdjs-evtsext__camerashake__noise3d-func.js" crossorigin="anonymous"></script>
-	<script src="gdjs-evtsext__camerashake__noise4d-func.js" crossorigin="anonymous"></script>
-	<script src="gdjs-evtsext__camerashake__octaves-func.js" crossorigin="anonymous"></script>
-	<script src="gdjs-evtsext__camerashake__onfirstsceneloaded-func.js" crossorigin="anonymous"></script>
-	<script src="gdjs-evtsext__camerashake__onsceneloaded-func.js" crossorigin="anonymous"></script>
-	<script src="gdjs-evtsext__camerashake__onscenepostevents-func.js" crossorigin="anonymous"></script>
-	<script src="gdjs-evtsext__camerashake__onscenepreevents-func.js" crossorigin="anonymous"></script>
-	<script src="gdjs-evtsext__camerashake__persistence-func.js" crossorigin="anonymous"></script>
-	<script src="gdjs-evtsext__camerashake__seed-func.js" crossorigin="anonymous"></script>
-	<script src="gdjs-evtsext__camerashake__setdefaultrotationamplitude-func.js" crossorigin="anonymous"></script>
-	<script src="gdjs-evtsext__camerashake__setdefaultshakingfrequency-func.js" crossorigin="anonymous"></script>
-	<script src="gdjs-evtsext__camerashake__setdefaulttranslationamplitude-func.js" crossorigin="anonymous"></script>
-	<script src="gdjs-evtsext__camerashake__setdefaultzoomamplitude-func.js" crossorigin="anonymous"></script>
-	<script src="gdjs-evtsext__camerashake__setfrequency-func.js" crossorigin="anonymous"></script>
-	<script src="gdjs-evtsext__camerashake__setlacunarity-func.js" crossorigin="anonymous"></script>
-	<script src="gdjs-evtsext__camerashake__setlayerrotationamplitude-func.js" crossorigin="anonymous"></script>
-	<script src="gdjs-evtsext__camerashake__setlayershakable-func.js" crossorigin="anonymous"></script>
-	<script src="gdjs-evtsext__camerashake__setlayershakingfrequency-func.js" crossorigin="anonymous"></script>
-	<script src="gdjs-evtsext__camerashake__setlayertranslationamplitude-func.js" crossorigin="anonymous"></script>
-	<script src="gdjs-evtsext__camerashake__setlayerzoomamplitude-func.js" crossorigin="anonymous"></script>
-	<script src="gdjs-evtsext__camerashake__setloopperiodx-func.js" crossorigin="anonymous"></script>
-	<script src="gdjs-evtsext__camerashake__setloopperiody-func.js" crossorigin="anonymous"></script>
-	<script src="gdjs-evtsext__camerashake__setoctaves-func.js" crossorigin="anonymous"></script>
-	<script src="gdjs-evtsext__camerashake__setpersistence-func.js" crossorigin="anonymous"></script>
-	<script src="gdjs-evtsext__camerashake__setseed-func.js" crossorigin="anonymous"></script>
-	<script src="gdjs-evtsext__camerashake__shakecamera-func.js" crossorigin="anonymous"></script>
-	<script src="gdjs-evtsext__camerashake__startshaking-func.js" crossorigin="anonymous"></script>
-	<script src="gdjs-evtsext__camerashake__stopshaking-func.js" crossorigin="anonymous"></script>
-	<script src="gdjs-evtsext__panelspritebutton__bitmaptextstylestate.js" crossorigin="anonymous"></script>
-	<script src="gdjs-evtsext__panelspritebutton__buttonfsm.js" crossorigin="anonymous"></script>
-	<script src="gdjs-evtsext__panelspritebutton__isingameedition-func.js" crossorigin="anonymous"></script>
-	<script src="gdjs-evtsext__panelspritebutton__panelspritebutton.js" crossorigin="anonymous"></script>
-	<script src="gdjs-evtsext__panelspritebutton__textstylestate.js" crossorigin="anonymous"></script>
-	<script src="gdjs-evtsext__spritemultitouchjoystick__acceleratedspeed-func.js" crossorigin="anonymous"></script>
-	<script src="gdjs-evtsext__spritemultitouchjoystick__angleto4way-func.js" crossorigin="anonymous"></script>
-	<script src="gdjs-evtsext__spritemultitouchjoystick__angleto8way-func.js" crossorigin="anonymous"></script>
-	<script src="gdjs-evtsext__spritemultitouchjoystick__deadzone-func.js" crossorigin="anonymous"></script>
-	<script src="gdjs-evtsext__spritemultitouchjoystick__hastouchstartedonscreenside-func.js" crossorigin="anonymous"></script>
-	<script src="gdjs-evtsext__spritemultitouchjoystick__isanglein4waydirection-func.js" crossorigin="anonymous"></script>
-	<script src="gdjs-evtsext__spritemultitouchjoystick__isanglein8waydirection-func.js" crossorigin="anonymous"></script>
-	<script src="gdjs-evtsext__spritemultitouchjoystick__isbuttonjustpressed-func.js" crossorigin="anonymous"></script>
-	<script src="gdjs-evtsext__spritemultitouchjoystick__isbuttonpressed-func.js" crossorigin="anonymous"></script>
-	<script src="gdjs-evtsext__spritemultitouchjoystick__isbuttonreleased-func.js" crossorigin="anonymous"></script>
-	<script src="gdjs-evtsext__spritemultitouchjoystick__isdirectionpushed4way-func.js" crossorigin="anonymous"></script>
-	<script src="gdjs-evtsext__spritemultitouchjoystick__isdirectionpushed8way-func.js" crossorigin="anonymous"></script>
-	<script src="gdjs-evtsext__spritemultitouchjoystick__isingameedition-func.js" crossorigin="anonymous"></script>
-	<script src="gdjs-evtsext__spritemultitouchjoystick__joystickangle-func.js" crossorigin="anonymous"></script>
-	<script src="gdjs-evtsext__spritemultitouchjoystick__joystickforce-func.js" crossorigin="anonymous"></script>
-	<script src="gdjs-evtsext__spritemultitouchjoystick__multitouchjoystick.js" crossorigin="anonymous"></script>
-	<script src="gdjs-evtsext__spritemultitouchjoystick__setbuttonstate-func.js" crossorigin="anonymous"></script>
-	<script src="gdjs-evtsext__spritemultitouchjoystick__setdeadzone-func.js" crossorigin="anonymous"></script>
-	<script src="gdjs-evtsext__spritemultitouchjoystick__setjoystickangle-func.js" crossorigin="anonymous"></script>
-	<script src="gdjs-evtsext__spritemultitouchjoystick__setjoystickforce-func.js" crossorigin="anonymous"></script>
-	<script src="gdjs-evtsext__spritemultitouchjoystick__spritemultitouchjoystick.js" crossorigin="anonymous"></script>
-	<script src="gdjs-evtsext__spritemultitouchjoystick__stickangle-func.js" crossorigin="anonymous"></script>
-	<script src="gdjs-evtsext__spritemultitouchjoystick__stickforce-func.js" crossorigin="anonymous"></script>
-	<script src="gdjs-evtsext__spritemultitouchjoystick__stickforcex-func.js" crossorigin="anonymous"></script>
-	<script src="gdjs-evtsext__spritemultitouchjoystick__stickforcey-func.js" crossorigin="anonymous"></script>
-	<script src="gdjs-evtsext__spritemultitouchjoystick__topdownmultitouchmapper.js" crossorigin="anonymous"></script>
-	<script src="object-capabilities/AnimatableBehavior.js" crossorigin="anonymous"></script>
-	<script src="object-capabilities/EffectBehavior.js" crossorigin="anonymous"></script>
-	<script src="object-capabilities/FlippableBehavior.js" crossorigin="anonymous"></script>
-	<script src="object-capabilities/OpacityBehavior.js" crossorigin="anonymous"></script>
-	<script src="object-capabilities/ResizableBehavior.js" crossorigin="anonymous"></script>
-	<script src="object-capabilities/ScalableBehavior.js" crossorigin="anonymous"></script>
-	<script src="object-capabilities/TextContainerBehavior.js" crossorigin="anonymous"></script>
-	<script src="Extensions/3D/DirectionalLight.js" crossorigin="anonymous"></script>
-	<script src="Extensions/3D/HemisphereLight.js" crossorigin="anonymous"></script>
-	<script src="Extensions/Effects/adjustment-pixi-filter.js" crossorigin="anonymous"></script>
-	<script src="Extensions/Effects/drop-shadow-pixi-filter.js" crossorigin="anonymous"></script>
-	<script src="Extensions/Effects/hsl-adjustment-pixi-filter.js" crossorigin="anonymous"></script>
-	<script src="Extensions/Effects/kawase-blur-pixi-filter.js" crossorigin="anonymous"></script>
-	<script src="Extensions/Effects/motion-blur-pixi-filter.js" crossorigin="anonymous"></script>
-	<script src="Extensions/Effects/outline-pixi-filter.js" crossorigin="anonymous"></script>
-	<script src="Extensions/Effects/pixi-filters/filter-adjustment.js" crossorigin="anonymous"></script>
-	<script src="Extensions/Effects/pixi-filters/filter-drop-shadow.js" crossorigin="anonymous"></script>
-	<script src="Extensions/Effects/pixi-filters/filter-hsl-adjustment.js" crossorigin="anonymous"></script>
-	<script src="Extensions/Effects/pixi-filters/filter-kawase-blur.js" crossorigin="anonymous"></script>
-	<script src="Extensions/Effects/pixi-filters/filter-motion-blur.js" crossorigin="anonymous"></script>
-	<script src="Extensions/Effects/pixi-filters/filter-outline.js" crossorigin="anonymous"></script>
-	<script src="code0.js" crossorigin="anonymous"></script>
-	<script src="code1.js" crossorigin="anonymous"></script>
-	<script src="code2.js" crossorigin="anonymous"></script>
-	<script src="code3.js" crossorigin="anonymous"></script>
-	<script src="code4.js" crossorigin="anonymous"></script>
-	<script src="code5.js" crossorigin="anonymous"></script>
-	<script src="code6.js" crossorigin="anonymous"></script>
-	<script src="code7.js" crossorigin="anonymous"></script>
-	<script src="code8.js" crossorigin="anonymous"></script>
-	<script src="code9.js" crossorigin="anonymous"></script>
-	<script src="code10.js" crossorigin="anonymous"></script>
-	<script src="code11.js" crossorigin="anonymous"></script>
-	<script src="code12.js" crossorigin="anonymous"></script>
-	<script src="code13.js" crossorigin="anonymous"></script>
-	<script src="code14.js" crossorigin="anonymous"></script>
-	<script src="code15.js" crossorigin="anonymous"></script>
-	<script src="code16.js" crossorigin="anonymous"></script>
-	<script src="code17.js" crossorigin="anonymous"></script>
-	<script src="code18.js" crossorigin="anonymous"></script>
-	<script src="code19.js" crossorigin="anonymous"></script>
-	<script src="code20.js" crossorigin="anonymous"></script>
-	<script src="code21.js" crossorigin="anonymous"></script>
-	<script src="code22.js" crossorigin="anonymous"></script>
-	<script src="code23.js" crossorigin="anonymous"></script>
-	<script src="code24.js" crossorigin="anonymous"></script>
-	<script src="code25.js" crossorigin="anonymous"></script>
-	<script src="data.js" crossorigin="anonymous"></script>
+		<script defer src="libs/jshashtable.js" crossorigin="anonymous"></script>
+	<script defer src="logger.js" crossorigin="anonymous"></script>
+	<script defer src="gd.js" crossorigin="anonymous"></script>
+	<script defer src="libs/rbush.js" crossorigin="anonymous"></script>
+	<script defer src="AsyncTasksManager.js" crossorigin="anonymous"></script>
+	<script defer src="inputmanager.js" crossorigin="anonymous"></script>
+	<script defer src="inputfocusmanager.js" crossorigin="anonymous"></script>
+	<script defer src="jsonmanager.js" crossorigin="anonymous"></script>
+	<script defer src="Model3DManager.js" crossorigin="anonymous"></script>
+	<script defer src="ResourceLoader.js" crossorigin="anonymous"></script>
+	<script defer src="ResourceCache.js" crossorigin="anonymous"></script>
+	<script defer src="timemanager.js" crossorigin="anonymous"></script>
+	<script defer src="polygon.js" crossorigin="anonymous"></script>
+	<script defer src="runtimeobject.js" crossorigin="anonymous"></script>
+	<script defer src="profiler.js" crossorigin="anonymous"></script>
+	<script defer src="RuntimeInstanceContainer.js" crossorigin="anonymous"></script>
+	<script defer src="runtimescene.js" crossorigin="anonymous"></script>
+	<script defer src="scenestack.js" crossorigin="anonymous"></script>
+	<script defer src="force.js" crossorigin="anonymous"></script>
+	<script defer src="RuntimeLayer.js" crossorigin="anonymous"></script>
+	<script defer src="layer.js" crossorigin="anonymous"></script>
+	<script defer src="RuntimeCustomObjectLayer.js" crossorigin="anonymous"></script>
+	<script defer src="timer.js" crossorigin="anonymous"></script>
+	<script defer src="runtimewatermark.js" crossorigin="anonymous"></script>
+	<script defer src="named-easings-manager.js" crossorigin="anonymous"></script>
+	<script defer src="runtimegame.js" crossorigin="anonymous"></script>
+	<script defer src="variable.js" crossorigin="anonymous"></script>
+	<script defer src="variablescontainer.js" crossorigin="anonymous"></script>
+	<script defer src="oncetriggers.js" crossorigin="anonymous"></script>
+	<script defer src="runtimebehavior.js" crossorigin="anonymous"></script>
+	<script defer src="SpriteAnimator.js" crossorigin="anonymous"></script>
+	<script defer src="spriteruntimeobject.js" crossorigin="anonymous"></script>
+	<script defer src="affinetransformation.js" crossorigin="anonymous"></script>
+	<script defer src="CustomRuntimeObjectInstanceContainer.js" crossorigin="anonymous"></script>
+	<script defer src="CustomRuntimeObject.js" crossorigin="anonymous"></script>
+	<script defer src="CustomRuntimeObject2D.js" crossorigin="anonymous"></script>
+	<script defer src="indexeddb.js" crossorigin="anonymous"></script>
+	<script defer src="events-tools/commontools.js" crossorigin="anonymous"></script>
+	<script defer src="events-tools/variabletools.js" crossorigin="anonymous"></script>
+	<script defer src="events-tools/runtimescenetools.js" crossorigin="anonymous"></script>
+	<script defer src="events-tools/inputtools.js" crossorigin="anonymous"></script>
+	<script defer src="events-tools/objecttools.js" crossorigin="anonymous"></script>
+	<script defer src="events-tools/cameratools.js" crossorigin="anonymous"></script>
+	<script defer src="events-tools/soundtools.js" crossorigin="anonymous"></script>
+	<script defer src="events-tools/storagetools.js" crossorigin="anonymous"></script>
+	<script defer src="events-tools/stringtools.js" crossorigin="anonymous"></script>
+	<script defer src="events-tools/windowtools.js" crossorigin="anonymous"></script>
+	<script defer src="events-tools/networktools.js" crossorigin="anonymous"></script>
+	<script defer src="splash/gd-logo-light.js" crossorigin="anonymous"></script>
+	<script defer src="pixi-renderers/pixi.js" crossorigin="anonymous"></script>
+	<script defer src="pixi-renderers/pixi-filters-tools.js" crossorigin="anonymous"></script>
+	<script defer src="pixi-renderers/runtimegame-pixi-renderer.js" crossorigin="anonymous"></script>
+	<script defer src="pixi-renderers/runtimescene-pixi-renderer.js" crossorigin="anonymous"></script>
+	<script defer src="pixi-renderers/layer-pixi-renderer.js" crossorigin="anonymous"></script>
+	<script defer src="pixi-renderers/pixi-image-manager.js" crossorigin="anonymous"></script>
+	<script defer src="pixi-renderers/pixi-bitmapfont-manager.js" crossorigin="anonymous"></script>
+	<script defer src="pixi-renderers/spriteruntimeobject-pixi-renderer.js" crossorigin="anonymous"></script>
+	<script defer src="pixi-renderers/CustomRuntimeObject2DPixiRenderer.js" crossorigin="anonymous"></script>
+	<script defer src="pixi-renderers/DebuggerPixiRenderer.js" crossorigin="anonymous"></script>
+	<script defer src="pixi-renderers/loadingscreen-pixi-renderer.js" crossorigin="anonymous"></script>
+	<script defer src="pixi-renderers/pixi-effects-manager.js" crossorigin="anonymous"></script>
+	<script defer src="howler-sound-manager/howler.min.js" crossorigin="anonymous"></script>
+	<script defer src="howler-sound-manager/howler-sound-manager.js" crossorigin="anonymous"></script>
+	<script defer src="fontfaceobserver-font-manager/fontfaceobserver.js" crossorigin="anonymous"></script>
+	<script defer src="fontfaceobserver-font-manager/fontfaceobserver-font-manager.js" crossorigin="anonymous"></script>
+	<script defer src="Extensions/3D/Scene3DTools.js" crossorigin="anonymous"></script>
+	<script defer src="Extensions/AnchorBehavior/anchorruntimebehavior.js" crossorigin="anonymous"></script>
+	<script defer src="Extensions/BitmapText/bitmaptextruntimeobject-pixi-renderer.js" crossorigin="anonymous"></script>
+	<script defer src="Extensions/BitmapText/bitmaptextruntimeobject.js" crossorigin="anonymous"></script>
+	<script defer src="Extensions/PanelSpriteObject/panelspriteruntimeobject-pixi-renderer.js" crossorigin="anonymous"></script>
+	<script defer src="Extensions/PanelSpriteObject/panelspriteruntimeobject.js" crossorigin="anonymous"></script>
+	<script defer src="Extensions/PathfindingBehavior/PathTools.js" crossorigin="anonymous"></script>
+	<script defer src="Extensions/PathfindingBehavior/pathfindingobstacleruntimebehavior.js" crossorigin="anonymous"></script>
+	<script defer src="Extensions/PathfindingBehavior/pathfindingruntimebehavior.js" crossorigin="anonymous"></script>
+	<script defer src="Extensions/PlatformBehavior/platformerobjectruntimebehavior.js" crossorigin="anonymous"></script>
+	<script defer src="Extensions/PlatformBehavior/platformruntimebehavior.js" crossorigin="anonymous"></script>
+	<script defer src="Extensions/PlatformBehavior/platformtools.js" crossorigin="anonymous"></script>
+	<script defer src="Extensions/TextObject/textruntimeobject-pixi-renderer.js" crossorigin="anonymous"></script>
+	<script defer src="Extensions/TextObject/textruntimeobject.js" crossorigin="anonymous"></script>
+	<script defer src="Extensions/TiledSpriteObject/tiledspriteruntimeobject-pixi-renderer.js" crossorigin="anonymous"></script>
+	<script defer src="Extensions/TiledSpriteObject/tiledspriteruntimeobject.js" crossorigin="anonymous"></script>
+	<script defer src="Extensions/TopDownMovementBehavior/topdownmovementruntimebehavior.js" crossorigin="anonymous"></script>
+	<script defer src="Extensions/TweenBehavior/TweenManager.js" crossorigin="anonymous"></script>
+	<script defer src="Extensions/TweenBehavior/tweenruntimebehavior.js" crossorigin="anonymous"></script>
+	<script defer src="gdjs-evtsext__buttonstates__buttonanimationname.js" crossorigin="anonymous"></script>
+	<script defer src="gdjs-evtsext__buttonstates__buttonfsm.js" crossorigin="anonymous"></script>
+	<script defer src="gdjs-evtsext__camerashake__camerashake-func.js" crossorigin="anonymous"></script>
+	<script defer src="gdjs-evtsext__camerashake__create-func.js" crossorigin="anonymous"></script>
+	<script defer src="gdjs-evtsext__camerashake__delete-func.js" crossorigin="anonymous"></script>
+	<script defer src="gdjs-evtsext__camerashake__deleteall-func.js" crossorigin="anonymous"></script>
+	<script defer src="gdjs-evtsext__camerashake__frequency-func.js" crossorigin="anonymous"></script>
+	<script defer src="gdjs-evtsext__camerashake__isshaking-func.js" crossorigin="anonymous"></script>
+	<script defer src="gdjs-evtsext__camerashake__lacunarity-func.js" crossorigin="anonymous"></script>
+	<script defer src="gdjs-evtsext__camerashake__noise2d-func.js" crossorigin="anonymous"></script>
+	<script defer src="gdjs-evtsext__camerashake__noise3d-func.js" crossorigin="anonymous"></script>
+	<script defer src="gdjs-evtsext__camerashake__noise4d-func.js" crossorigin="anonymous"></script>
+	<script defer src="gdjs-evtsext__camerashake__octaves-func.js" crossorigin="anonymous"></script>
+	<script defer src="gdjs-evtsext__camerashake__onfirstsceneloaded-func.js" crossorigin="anonymous"></script>
+	<script defer src="gdjs-evtsext__camerashake__onsceneloaded-func.js" crossorigin="anonymous"></script>
+	<script defer src="gdjs-evtsext__camerashake__onscenepostevents-func.js" crossorigin="anonymous"></script>
+	<script defer src="gdjs-evtsext__camerashake__onscenepreevents-func.js" crossorigin="anonymous"></script>
+	<script defer src="gdjs-evtsext__camerashake__persistence-func.js" crossorigin="anonymous"></script>
+	<script defer src="gdjs-evtsext__camerashake__seed-func.js" crossorigin="anonymous"></script>
+	<script defer src="gdjs-evtsext__camerashake__setdefaultrotationamplitude-func.js" crossorigin="anonymous"></script>
+	<script defer src="gdjs-evtsext__camerashake__setdefaultshakingfrequency-func.js" crossorigin="anonymous"></script>
+	<script defer src="gdjs-evtsext__camerashake__setdefaulttranslationamplitude-func.js" crossorigin="anonymous"></script>
+	<script defer src="gdjs-evtsext__camerashake__setdefaultzoomamplitude-func.js" crossorigin="anonymous"></script>
+	<script defer src="gdjs-evtsext__camerashake__setfrequency-func.js" crossorigin="anonymous"></script>
+	<script defer src="gdjs-evtsext__camerashake__setlacunarity-func.js" crossorigin="anonymous"></script>
+	<script defer src="gdjs-evtsext__camerashake__setlayerrotationamplitude-func.js" crossorigin="anonymous"></script>
+	<script defer src="gdjs-evtsext__camerashake__setlayershakable-func.js" crossorigin="anonymous"></script>
+	<script defer src="gdjs-evtsext__camerashake__setlayershakingfrequency-func.js" crossorigin="anonymous"></script>
+	<script defer src="gdjs-evtsext__camerashake__setlayertranslationamplitude-func.js" crossorigin="anonymous"></script>
+	<script defer src="gdjs-evtsext__camerashake__setlayerzoomamplitude-func.js" crossorigin="anonymous"></script>
+	<script defer src="gdjs-evtsext__camerashake__setloopperiodx-func.js" crossorigin="anonymous"></script>
+	<script defer src="gdjs-evtsext__camerashake__setloopperiody-func.js" crossorigin="anonymous"></script>
+	<script defer src="gdjs-evtsext__camerashake__setoctaves-func.js" crossorigin="anonymous"></script>
+	<script defer src="gdjs-evtsext__camerashake__setpersistence-func.js" crossorigin="anonymous"></script>
+	<script defer src="gdjs-evtsext__camerashake__setseed-func.js" crossorigin="anonymous"></script>
+	<script defer src="gdjs-evtsext__camerashake__shakecamera-func.js" crossorigin="anonymous"></script>
+	<script defer src="gdjs-evtsext__camerashake__startshaking-func.js" crossorigin="anonymous"></script>
+	<script defer src="gdjs-evtsext__camerashake__stopshaking-func.js" crossorigin="anonymous"></script>
+	<script defer src="gdjs-evtsext__panelspritebutton__bitmaptextstylestate.js" crossorigin="anonymous"></script>
+	<script defer src="gdjs-evtsext__panelspritebutton__buttonfsm.js" crossorigin="anonymous"></script>
+	<script defer src="gdjs-evtsext__panelspritebutton__isingameedition-func.js" crossorigin="anonymous"></script>
+	<script defer src="gdjs-evtsext__panelspritebutton__panelspritebutton.js" crossorigin="anonymous"></script>
+	<script defer src="gdjs-evtsext__panelspritebutton__textstylestate.js" crossorigin="anonymous"></script>
+	<script defer src="gdjs-evtsext__spritemultitouchjoystick__acceleratedspeed-func.js" crossorigin="anonymous"></script>
+	<script defer src="gdjs-evtsext__spritemultitouchjoystick__angleto4way-func.js" crossorigin="anonymous"></script>
+	<script defer src="gdjs-evtsext__spritemultitouchjoystick__angleto8way-func.js" crossorigin="anonymous"></script>
+	<script defer src="gdjs-evtsext__spritemultitouchjoystick__deadzone-func.js" crossorigin="anonymous"></script>
+	<script defer src="gdjs-evtsext__spritemultitouchjoystick__hastouchstartedonscreenside-func.js" crossorigin="anonymous"></script>
+	<script defer src="gdjs-evtsext__spritemultitouchjoystick__isanglein4waydirection-func.js" crossorigin="anonymous"></script>
+	<script defer src="gdjs-evtsext__spritemultitouchjoystick__isanglein8waydirection-func.js" crossorigin="anonymous"></script>
+	<script defer src="gdjs-evtsext__spritemultitouchjoystick__isbuttonjustpressed-func.js" crossorigin="anonymous"></script>
+	<script defer src="gdjs-evtsext__spritemultitouchjoystick__isbuttonpressed-func.js" crossorigin="anonymous"></script>
+	<script defer src="gdjs-evtsext__spritemultitouchjoystick__isbuttonreleased-func.js" crossorigin="anonymous"></script>
+	<script defer src="gdjs-evtsext__spritemultitouchjoystick__isdirectionpushed4way-func.js" crossorigin="anonymous"></script>
+	<script defer src="gdjs-evtsext__spritemultitouchjoystick__isdirectionpushed8way-func.js" crossorigin="anonymous"></script>
+	<script defer src="gdjs-evtsext__spritemultitouchjoystick__isingameedition-func.js" crossorigin="anonymous"></script>
+	<script defer src="gdjs-evtsext__spritemultitouchjoystick__joystickangle-func.js" crossorigin="anonymous"></script>
+	<script defer src="gdjs-evtsext__spritemultitouchjoystick__joystickforce-func.js" crossorigin="anonymous"></script>
+	<script defer src="gdjs-evtsext__spritemultitouchjoystick__multitouchjoystick.js" crossorigin="anonymous"></script>
+	<script defer src="gdjs-evtsext__spritemultitouchjoystick__setbuttonstate-func.js" crossorigin="anonymous"></script>
+	<script defer src="gdjs-evtsext__spritemultitouchjoystick__setdeadzone-func.js" crossorigin="anonymous"></script>
+	<script defer src="gdjs-evtsext__spritemultitouchjoystick__setjoystickangle-func.js" crossorigin="anonymous"></script>
+	<script defer src="gdjs-evtsext__spritemultitouchjoystick__setjoystickforce-func.js" crossorigin="anonymous"></script>
+	<script defer src="gdjs-evtsext__spritemultitouchjoystick__spritemultitouchjoystick.js" crossorigin="anonymous"></script>
+	<script defer src="gdjs-evtsext__spritemultitouchjoystick__stickangle-func.js" crossorigin="anonymous"></script>
+	<script defer src="gdjs-evtsext__spritemultitouchjoystick__stickforce-func.js" crossorigin="anonymous"></script>
+	<script defer src="gdjs-evtsext__spritemultitouchjoystick__stickforcex-func.js" crossorigin="anonymous"></script>
+	<script defer src="gdjs-evtsext__spritemultitouchjoystick__stickforcey-func.js" crossorigin="anonymous"></script>
+	<script defer src="gdjs-evtsext__spritemultitouchjoystick__topdownmultitouchmapper.js" crossorigin="anonymous"></script>
+	<script defer src="object-capabilities/AnimatableBehavior.js" crossorigin="anonymous"></script>
+	<script defer src="object-capabilities/EffectBehavior.js" crossorigin="anonymous"></script>
+	<script defer src="object-capabilities/FlippableBehavior.js" crossorigin="anonymous"></script>
+	<script defer src="object-capabilities/OpacityBehavior.js" crossorigin="anonymous"></script>
+	<script defer src="object-capabilities/ResizableBehavior.js" crossorigin="anonymous"></script>
+	<script defer src="object-capabilities/ScalableBehavior.js" crossorigin="anonymous"></script>
+	<script defer src="object-capabilities/TextContainerBehavior.js" crossorigin="anonymous"></script>
+	<script defer src="Extensions/3D/DirectionalLight.js" crossorigin="anonymous"></script>
+	<script defer src="Extensions/3D/HemisphereLight.js" crossorigin="anonymous"></script>
+	<script defer src="Extensions/Effects/adjustment-pixi-filter.js" crossorigin="anonymous"></script>
+	<script defer src="Extensions/Effects/drop-shadow-pixi-filter.js" crossorigin="anonymous"></script>
+	<script defer src="Extensions/Effects/hsl-adjustment-pixi-filter.js" crossorigin="anonymous"></script>
+	<script defer src="Extensions/Effects/kawase-blur-pixi-filter.js" crossorigin="anonymous"></script>
+	<script defer src="Extensions/Effects/motion-blur-pixi-filter.js" crossorigin="anonymous"></script>
+	<script defer src="Extensions/Effects/outline-pixi-filter.js" crossorigin="anonymous"></script>
+	<script defer src="Extensions/Effects/pixi-filters/filter-adjustment.js" crossorigin="anonymous"></script>
+	<script defer src="Extensions/Effects/pixi-filters/filter-drop-shadow.js" crossorigin="anonymous"></script>
+	<script defer src="Extensions/Effects/pixi-filters/filter-hsl-adjustment.js" crossorigin="anonymous"></script>
+	<script defer src="Extensions/Effects/pixi-filters/filter-kawase-blur.js" crossorigin="anonymous"></script>
+	<script defer src="Extensions/Effects/pixi-filters/filter-motion-blur.js" crossorigin="anonymous"></script>
+	<script defer src="Extensions/Effects/pixi-filters/filter-outline.js" crossorigin="anonymous"></script>
+	<script defer src="code0.js" crossorigin="anonymous"></script>
+	<script defer src="code1.js" crossorigin="anonymous"></script>
+	<script defer src="code2.js" crossorigin="anonymous"></script>
+	<script defer src="code3.js" crossorigin="anonymous"></script>
+	<script defer src="code4.js" crossorigin="anonymous"></script>
+	<script defer src="code5.js" crossorigin="anonymous"></script>
+	<script defer src="code6.js" crossorigin="anonymous"></script>
+	<script defer src="code7.js" crossorigin="anonymous"></script>
+	<script defer src="code8.js" crossorigin="anonymous"></script>
+	<script defer src="code9.js" crossorigin="anonymous"></script>
+	<script defer src="code10.js" crossorigin="anonymous"></script>
+	<script defer src="code11.js" crossorigin="anonymous"></script>
+	<script defer src="code12.js" crossorigin="anonymous"></script>
+	<script defer src="code13.js" crossorigin="anonymous"></script>
+	<script defer src="code14.js" crossorigin="anonymous"></script>
+	<script defer src="code15.js" crossorigin="anonymous"></script>
+	<script defer src="code16.js" crossorigin="anonymous"></script>
+	<script defer src="code17.js" crossorigin="anonymous"></script>
+	<script defer src="code18.js" crossorigin="anonymous"></script>
+	<script defer src="code19.js" crossorigin="anonymous"></script>
+	<script defer src="code20.js" crossorigin="anonymous"></script>
+	<script defer src="code21.js" crossorigin="anonymous"></script>
+	<script defer src="code22.js" crossorigin="anonymous"></script>
+	<script defer src="code23.js" crossorigin="anonymous"></script>
+	<script defer src="code24.js" crossorigin="anonymous"></script>
+	<script defer src="code25.js" crossorigin="anonymous"></script>
+	<script defer src="data.js" crossorigin="anonymous"></script>
 
 
 <style>
@@ -241,6 +241,8 @@
 
 </style>
 <script>
+document.addEventListener("DOMContentLoaded", function () {
+
 (function(){
   'use strict';
   let intro=null, skipRequested=false, root=null, full=null, skip=null, note=null, canvas=null, observer=null;
@@ -283,14 +285,69 @@
   gdjs.registerRuntimeSceneUnloadingCallback(scene=>{if(scene===intro)hide();});
 })();
 
+
+}, {once:true});
 </script>
+
+<style id="bd-loader-style">
+  :root{--bd-gold:#d4c59a;--bd-accent:#8f7440;--bd-track:#2f3950;--bd-fill1:#c2a86a;--bd-fill2:#7a6338;--bd-text:#f2efe6;--bd-muted:#b6bfce;}
+  html,body{background:#04070d;}
+  #bd-loader{position:fixed;inset:0;z-index:2147483647;display:flex;align-items:center;justify-content:center;background:radial-gradient(circle at top, #0b1630 0%, #04070d 58%, #02040a 100%);opacity:1;transition:opacity .35s ease,visibility .35s ease;visibility:visible;}
+  #bd-loader.bd-hidden{opacity:0;visibility:hidden;pointer-events:none;}
+  #bd-loader-card{box-sizing:border-box;width:min(86vw,420px);padding:28px 22px 24px;border-radius:22px;background:linear-gradient(180deg, rgba(12,18,33,.9), rgba(6,10,20,.88));border:1px solid rgba(212,197,154,.28);box-shadow:0 18px 60px rgba(0,0,0,.45);text-align:center;direction:rtl;backdrop-filter:blur(3px);}
+  #bd-loader-logo{width:min(54vw,152px);max-width:152px;height:auto;display:block;margin:0 auto 14px;filter:drop-shadow(0 8px 18px rgba(0,0,0,.38));}
+  #bd-loader-title{margin:0 0 10px;color:var(--bd-text);font:700 clamp(32px,7vw,46px)/1.1 Arial,sans-serif;text-shadow:0 2px 8px rgba(0,0,0,.45);}
+  #bd-loader-sub{margin:0 0 18px;color:var(--bd-muted);font:400 clamp(17px,3.7vw,24px)/1.45 Arial,sans-serif;}
+  #bd-loader-progress-wrap{width:100%;height:16px;border-radius:999px;background:linear-gradient(180deg, rgba(85,102,137,.7), rgba(32,39,58,.92));overflow:hidden;box-shadow:inset 0 1px 6px rgba(0,0,0,.45);}
+  #bd-loader-progress-bar{width:0%;height:100%;border-radius:999px;background:linear-gradient(90deg,var(--bd-fill1),#b59653 40%,var(--bd-fill2));transition:width .2s ease;box-shadow:0 0 16px rgba(212,197,154,.18);}
+  #bd-loader-progress-text{margin-top:12px;color:#dde4f2;font:700 clamp(18px,4vw,24px) Arial,sans-serif;letter-spacing:.3px;}
+  #bd-loader-tip{margin-top:10px;color:#8f9ab2;font:400 clamp(12px,2.7vw,14px)/1.5 Arial,sans-serif;}
+</style>
+
 </head>
 <body>
 
+
+<div id="bd-loader" aria-live="polite" aria-busy="true">
+  <div id="bd-loader-card">
+    <img id="bd-loader-logo" src="f604f08c9598e11d6770f598bb42576aefa73abd5a33e28a07f2807af1d76343-bohan logo.webp" alt="לוגו בוחן מסלול">
+    <h1 id="bd-loader-title">בוחן מסלול</h1>
+    <p id="bd-loader-sub">טוען את המשחק...</p>
+    <div id="bd-loader-progress-wrap" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" aria-label="טעינת המשחק">
+      <div id="bd-loader-progress-bar"></div>
+    </div>
+    <div id="bd-loader-progress-text">0%</div>
+    <div id="bd-loader-tip">מיד לאחר הטעינה יופיע הפתיח של המשחק</div>
+  </div>
+</div>
+
+
+
     
-	<script>
+	
+    <script>
+document.addEventListener("DOMContentLoaded", function () {
 
     (function() {
+        const loader = document.getElementById('bd-loader');
+        const bar = document.getElementById('bd-loader-progress-bar');
+        const progressWrap = document.getElementById('bd-loader-progress-wrap');
+        const progressText = document.getElementById('bd-loader-progress-text');
+        const hideLoader = function() {
+            if (!loader) return;
+            if (bar) bar.style.width = '100%';
+            if (progressText) progressText.textContent = '100%';
+            if (progressWrap) progressWrap.setAttribute('aria-valuenow', '100');
+            loader.classList.add('bd-hidden');
+            window.setTimeout(function(){ loader.remove(); }, 500);
+        };
+        const updateLoader = function(percent) {
+            const clamped = Math.max(0, Math.min(100, percent|0));
+            if (bar) bar.style.width = clamped + '%';
+            if (progressText) progressText.textContent = clamped + '%';
+            if (progressWrap) progressWrap.setAttribute('aria-valuenow', String(clamped));
+        };
+
         //Check the game files were all loaded (in a preview, they can be exported
         //again while this page is still loading them).
         if (!gdjs.projectData) {
@@ -308,12 +365,19 @@
         //Bind keyboards/mouse/touch events
         game.getRenderer().bindStandardEvents(game.getInputManager(), window, document);
 
+        updateLoader(0);
         //Load all assets and start the game
         game.loadAllAssets(function() {
+            hideLoader();
             game.startGameLoop();
+        }, function(percent) {
+            updateLoader(percent);
         });
     })();
 
-	</script>
+    
+}, {once:true});
+</script>
+
 </body>
 </html>
