@@ -1,0 +1,81 @@
+name: Update Battle Drill V004
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: install-battle-drill
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Download V004 from Google Drive
+        run: |
+          python -m pip install gdown
+          gdown 1tqd1KP0qYDu6YhNbO1LBuRIAp-fKVMru -O "$RUNNER_TEMP/BattleDrill_V004.zip"
+
+      - name: Install loading screen only
+        run: |
+          python - "$RUNNER_TEMP/BattleDrill_V004.zip" <<'PYTHON'
+          from pathlib import Path
+          import hashlib, re, sys, zipfile
+
+          source = Path(sys.argv[1])
+          with source.open('rb') as f:
+              assert hashlib.file_digest(f, 'sha256').hexdigest() == 'a1d59d046cf2048c4524ccafa61a285667bfea85402031a4b9a82071e7498a8b', 'Wrong V004 ZIP'
+
+          target = Path('battle-drill')
+          index = target / 'index.html'
+          with zipfile.ZipFile(source) as z:
+              assert z.testzip() is None, 'Invalid ZIP'
+              assert index.is_file(), 'Install V003 first'
+              assert (target / 'data.js').read_bytes() == z.read('data.js'), 'Installed game differs from V003'
+              assert all((target / n).is_file() for n in z.namelist() if not n.endswith('/')), 'Missing game files'
+              html = z.read('index.html').decode('utf-8')
+
+          # Let the browser paint the loader while downloading engine scripts.
+          html, count = re.subn(r'<script src=', '<script defer src=', html)
+          assert count == 201, 'Unexpected engine script list'
+          html, count = re.subn(r'<script>(.*?)</script>', lambda m: '<script>\ndocument.addEventListener("DOMContentLoaded", function () {\n' + m.group(1) + '\n}, {once:true});\n</script>', html, flags=re.S)
+          assert count == 2, 'Unexpected startup scripts'
+          assert 'id="bd-loader"' in html
+          html = html.replace('#bd-loader-card{width:', '#bd-loader-card{box-sizing:border-box;width:', 1)
+
+          paths = [Path('games/battle-drill/index.html'), Path('play/battle-drill/index.html')]
+          updates = {}
+          for page in paths:
+              original = page.read_text(encoding='utf-8')
+              updated = original.replace('/battle-drill/index.html?site=111', '/battle-drill/index.html?site=112')
+              assert '/battle-drill/index.html?site=112' in updated, f'Unexpected link: {page}'
+              updates[page] = updated
+
+          index.write_text(html, encoding='utf-8')
+          for page, updated in updates.items():
+              page.write_text(updated, encoding='utf-8')
+          print('V004 loading screen installed; game assets unchanged.')
+          PYTHON
+
+      - name: Commit only Battle Drill updates
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -- battle-drill/index.html games/battle-drill/index.html play/battle-drill/index.html
+          if git diff --cached --quiet; then
+            echo "V004 already installed"
+          else
+            git commit -m "Battle Drill V004 loading screen - site V112"
+            git push origin HEAD:main
+          fi
