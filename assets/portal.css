@@ -1,0 +1,139 @@
+/* V111: four-world portal, preserving the existing campaign-nav structure. */
+:root{--page:#090d10;--gold:#d1a75f;--ink:#eae6dc}
+html{scroll-behavior:smooth}body{background:radial-gradient(ellipse at 4% 2%,#302315 0,transparent 35%),radial-gradient(ellipse at 100% 30%,#10233366,transparent 42%),var(--page);color:var(--ink)}
+.campaign-nav{box-sizing:border-box;direction:ltr;display:flex;align-items:center;gap:clamp(12px,2.2vw,36px);justify-content:space-between;max-width:1600px;width:100%;height:auto;min-height:84px;aspect-ratio:auto;margin:0 auto 14px;padding:10px clamp(14px,2.5vw,40px);background:radial-gradient(ellipse at 22% 0,#49341e 0,transparent 68%),linear-gradient(110deg,#0b141b,#191914 60%,#261b0e);border-bottom:1px solid #94703a;box-shadow:0 7px 24px #0009;position:relative}
+.campaign-nav .brand{display:block;flex:0 0 clamp(180px,22vw,320px);width:clamp(180px,22vw,320px);height:clamp(54px,6.9vw,90px);background:url('/assets/mobile-wordmark-v110.webp') center/contain no-repeat;filter:drop-shadow(0 4px 4px #000)}
+.campaign-nav nav{direction:rtl;display:flex;flex:1;align-items:stretch;min-width:0;min-height:48px;width:auto;height:auto;padding:0;border:1px solid #8b744e;background:linear-gradient(180deg,#29312c88,#0b1014 72%);box-shadow:inset 0 1px 0 #e5d1a245,0 3px 9px #0009;position:relative}
+.campaign-nav nav a,.campaign-nav nav a+a{position:relative;flex:1;min-width:0;display:grid;place-items:center;background:none;border:0;border-right:1px solid #b8a57f40;color:#f4ebd9;margin:0;min-height:48px;white-space:nowrap;text-align:center;padding:8px 4px;font-size:clamp(12px,1.2vw,19px);line-height:1.25;font-weight:800;text-shadow:0 2px 3px #000}
+.campaign-nav nav a:first-child{border-right:0}.campaign-nav nav a[aria-current],.campaign-nav nav a:hover{color:#ffd68b;border-bottom:0;text-shadow:0 2px 5px #000,0 0 10px #c5954550}
+.campaign-nav nav a[aria-current]:after{content:"";position:absolute;bottom:0;left:11%;right:11%;height:3px;background:linear-gradient(90deg,#98703d,#ffdc9c,#98703d);box-shadow:0 0 12px #e2ac59}
+.campaign-nav a:focus-visible{outline-offset:-4px}.home-page .campaign-nav{margin-bottom:0}.home-page{padding:0;overflow-wrap:normal;overflow-x:hidden}
+@media(max-width:900px){.campaign-nav{flex-direction:column;gap:4px;min-height:0;margin:0 auto 0;padding:12px 12px 0}.campaign-nav .brand{flex:0 0 auto;width:clamp(230px,65vw,340px);height:clamp(67px,19vw,98px)}.campaign-nav nav{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:repeat(2,minmax(43px,auto));min-height:0;width:100%;padding:0;border:0;box-shadow:none;background:transparent}.campaign-nav nav a,.campaign-nav nav a+a{border:0;min-height:43px;padding:7px 2px;font-size:clamp(13px,3.7vw,18px)}.campaign-nav nav a:nth-child(-n+3){border-bottom:1px solid #d1a46c3b}.campaign-nav nav a[aria-current]:after{left:15%;right:15%;height:3px}}
+/* Studio montage — all artwork remains separate layers, never a flattened screenshot. */
+.home-page .portal-main{width:100%;max-width:1600px;margin:auto;overflow:visible}
+.portal-hero{position:relative;isolation:isolate;overflow:hidden;height:clamp(218px,25vw,380px);background:#0e1a22;direction:ltr}
+.portal-hero .hero-base{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 11%;z-index:-4}
+.portal-hero .hero-sea{position:absolute;z-index:-3;inset:0 0 0 55%;background:url('/assets/portal/naval-world.webp') 65% 47%/cover;mask-image:linear-gradient(90deg,transparent 0%,#000 34%);-webkit-mask-image:linear-gradient(90deg,transparent 0%,#000 34%)}
+.portal-hero .hero-land{position:absolute;z-index:-3;inset:0 57% 0 0;background:url('/assets/portal/aharai-world.webp') center/cover;opacity:.74;mask-image:linear-gradient(90deg,#000 5%,transparent 100%);-webkit-mask-image:linear-gradient(90deg,#000 5%,transparent 100%)}
+.portal-hero .hero-ship{position:absolute;width:28%;height:auto;max-width:480px;right:3.5%;top:26%;filter:drop-shadow(0 9px 7px #020e16cf) contrast(1.08);z-index:-1;transform:rotate(-4deg)}
+.portal-hero .hero-menash{position:absolute;z-index:-1;left:50%;top:-1%;transform:translateX(-50%);width:auto;height:145%;filter:drop-shadow(0 0 14px #090907b0)}
+.portal-hero:after{content:"";position:absolute;inset:0;background:linear-gradient(0deg,var(--page) 0%,#090d1088 15%,transparent 40%),linear-gradient(90deg,#080b1020,transparent 40%,#060f1425);pointer-events:none}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+.portal-games{padding:0 clamp(12px,3vw,42px) 28px;max-width:1450px;margin:0 auto}
+.portal-games h2{display:flex;align-items:center;justify-content:center;gap:clamp(10px,3vw,38px);margin:6px auto 23px;color:#f0ece4;font-weight:900;text-align:center;font-size:clamp(25px,3.5vw,50px);line-height:1.2}
+.portal-games h2:before,.portal-games h2:after{content:"";flex:1;height:2px;background:linear-gradient(90deg,transparent,#b88b4d,transparent);box-shadow:0 0 8px #bc904d50}
+.portal-games h2 span{background:linear-gradient(180deg,#fff 0%,#cbc7bc 45%,#8b7e6a 48%,#e3dbcb 73%,#9b8b74);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;filter:drop-shadow(0 2px 1px #000) drop-shadow(0 5px 6px #000)}
+.portal-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(11px,1.35vw,22px);direction:rtl}
+.world-card{--edge:#a5c8dc;--accent:#4a849f;--dark:#102a3a;--metal:#3b627c;position:relative;isolation:isolate;overflow:hidden;min-width:0;min-height:0;display:flex;flex-direction:column;aspect-ratio:1.48;background:#0c1720;clip-path:polygon(21px 0,100% 0,100% calc(100% - 21px),calc(100% - 21px) 100%,0 100%,0 21px);padding:1px;transition:filter .18s;box-shadow:0 10px 24px #000}
+.world-card:before{content:"";position:absolute;inset:0;background:linear-gradient(135deg,var(--edge),var(--accent) 24%,#060b10 56%,var(--edge));z-index:-4}
+.world-card:after{content:"";position:absolute;inset:2px;background:linear-gradient(0deg,#04080bf5 0%,#05090dca 17%,#070e1320 49%,transparent 100%);z-index:-1;clip-path:polygon(20px 0,100% 0,100% calc(100% - 20px),calc(100% - 20px) 100%,0 100%,0 20px)}
+.world-card:focus-within{outline:2px solid #fff;outline-offset:2px;filter:brightness(1.08)}
+.world-card .card-art{position:absolute;inset:2px;overflow:hidden;background-size:cover;background-position:center;z-index:-3;clip-path:polygon(20px 0,100% 0,100% calc(100% - 20px),calc(100% - 20px) 100%,0 100%,0 20px)}
+.world-card .art-layer{position:absolute;inset:2px;overflow:hidden;z-index:-2;pointer-events:none}
+.world-card.ad{--edge:#c4e3fc;--accent:#648aa7;--dark:#101e30;--metal:#3b5f79}
+.world-card.bohan{--edge:#f2ca7a;--accent:#a47735;--dark:#281b0f;--metal:#805a2c}
+.world-card.aharai{--edge:#d9ce91;--accent:#758752;--dark:#202617;--metal:#5d6d39}
+.world-card.shayetet{--edge:#a9d9e8;--accent:#478fa6;--dark:#0b2c3b;--metal:#326b7b}
+.world-card.ad .card-art{background-image:url('/assets/ad-matay-card.jpg');background-position:67% 42%}
+.world-card.bohan .card-art{background-image:url('/assets/bohan-card.jpg');background-position:29% 40%}
+.world-card.aharai .card-art{background-image:url('/assets/portal/aharai-world.webp');background-position:center}
+.world-card.shayetet .card-art{background-image:url('/assets/portal/naval-world.webp');background-position:center}
+.world-card img.art{position:absolute;display:block;object-fit:contain;filter:drop-shadow(0 7px 8px #000a)}
+.ad .ad-menash{height:94%;width:auto;left:-2%;top:2%;transform:rotate(-2deg);opacity:.96}
+.ad .ad-map{position:absolute;top:4%;left:10%;width:27%;height:35%;object-fit:cover;border:2px solid #7090a8a0;transform:rotate(-9deg);opacity:.56;box-shadow:0 6px 16px #000b;mask-image:linear-gradient(180deg,#000 0%,#000 65%,transparent 100%)}
+.ad .ad-map.second{left:24%;top:20%;transform:rotate(8deg);opacity:.44}
+.ad .ad-menash{z-index:1}
+.bohan .tutorial{position:absolute;width:24%;height:63%;object-fit:cover;top:5%;right:9%;border:1px solid #d0a34ba0;transform:rotate(8deg);box-shadow:0 8px 20px #000b;mask-image:linear-gradient(180deg,#000 0%,#000 70%,transparent 100%)}
+.aharai .heroes{width:88%;height:auto;left:6%;top:3%;filter:drop-shadow(0 6px 10px #101602c9)}
+.aharai .game-logo{width:44%;height:50%;top:33%;left:28%;filter:drop-shadow(0 6px 5px #000) drop-shadow(0 11px 16px #050800a0)}
+.shayetet .ship{width:83%;height:auto;top:35%;left:5%;transform:rotate(-5deg);filter:drop-shadow(0 13px 9px #02121da0) drop-shadow(0 0 18px #50a6c52b)}
+.shayetet .game-logo{width:47%;height:49%;right:5%;top:1%;filter:drop-shadow(0 5px 5px #000)}
+.card-copy{position:relative;margin-top:auto;text-align:center;padding:0 10px clamp(15px,2vw,25px);display:flex;align-items:center;flex-direction:column;gap:9px;z-index:3}
+.card-copy h3{margin:0;color:#fff;font-size:clamp(19px,2.2vw,30px);font-weight:900;line-height:1.1;display:none}
+.card-copy p{margin:0;text-shadow:0 2px 3px #000,0 3px 10px #000;font-size:clamp(14px,1.55vw,21px);font-weight:700;line-height:1.2;color:#f5f3eb}
+.metal-cta{position:relative;display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:46px;min-width:min(100%,220px);padding:10px 19px;border:1px solid var(--accent,#8faab7);border-top-color:var(--edge,#e0e5e5);background:linear-gradient(180deg,#ffffff26 0%,transparent 43%,#0006 50%,#000b 100%),repeating-linear-gradient(116deg,#ffffff05 0 1px,transparent 1px 5px),linear-gradient(135deg,var(--metal,#576d78),var(--dark,#18252b));color:#fff9eb;box-shadow:inset 0 0 0 3px #080b0c88,inset 0 0 0 4px #ffffff28,inset 0 2px 2px #ffffff60,0 4px 0 #050708,0 6px 0 var(--dark,#28333c),0 9px 10px #000b,0 0 12px #ffffff10;border-radius:5px;text-shadow:0 2px 3px #000;font-weight:900;font-size:clamp(15px,1.55vw,21px);white-space:nowrap;transition:transform .16s,filter .16s;line-height:1.2}
+.metal-cta:before{content:"";position:absolute;inset:4px 10px auto;height:1px;background:linear-gradient(90deg,transparent,var(--edge,#ddc29a),transparent);pointer-events:none}
+.metal-cta span{font-size:1.6em;line-height:.6;color:var(--edge,#e0e5e5)}.metal-cta:hover{filter:brightness(1.27);transform:translateY(-2px)}.metal-cta:active{transform:translateY(3px)}
+.card-click{position:absolute;inset:0;z-index:2}.card-copy .metal-cta{z-index:3}.card-copy{pointer-events:none}.card-copy .metal-cta{pointer-events:auto}
+.home-page footer{width:calc(100% - 2 * clamp(12px,3vw,42px));max-width:1450px;margin:0 auto;border-color:#79613e;padding:20px 4px 24px}
+@media(min-width:901px){.world-card:hover .card-art{filter:brightness(1.09)}}
+@media(max-width:900px){
+ .portal-hero{height:clamp(180px,40vw,310px)}.portal-hero .hero-base{object-position:50% 7%}.portal-hero .hero-menash{height:146%;top:-1%;left:50%}.portal-hero .hero-ship{width:31%;right:1%;top:27%}.portal-hero .hero-sea{left:54%}
+ .portal-games{padding:0 10px 22px}.portal-games h2{margin:3px 0 14px;gap:9px;font-size:clamp(26px,6.7vw,40px)}.portal-grid{gap:10px}
+ .world-card{aspect-ratio:auto;min-height:clamp(232px,59vw,390px);clip-path:polygon(12px 0,100% 0,100% calc(100% - 12px),calc(100% - 12px) 100%,0 100%,0 12px)}
+ .world-card .card-art,.world-card:after{clip-path:polygon(11px 0,100% 0,100% calc(100% - 11px),calc(100% - 11px) 100%,0 100%,0 11px)}.world-card:after{background:linear-gradient(0deg,#04080bfa 0%,#05090dda 22%,#050a1040 46%,transparent 66%)}
+ .world-card.ad .card-art{background-position:74% 43%}.world-card.bohan .card-art{background-position:22% 40%}
+ .ad .ad-menash{height:69%;left:-19%;top:3%;opacity:.75}.ad .ad-map{display:none}
+ .bohan .tutorial{width:29%;right:1%;top:3%;height:45%;opacity:.82}
+ .aharai .heroes{width:97%;left:1.5%;top:7%}.aharai .game-logo{width:77%;height:37%;left:11.5%;top:25%}
+ .shayetet .game-logo{width:80%;height:34%;right:10%;top:2%}.shayetet .ship{width:98%;left:1%;top:33%}
+ .card-copy{padding:0 6px 14px;gap:6px;min-height:88px;justify-content:flex-end}.card-copy p{font-size:clamp(12px,3.35vw,18px);line-height:1.25;min-height:2.5em;display:grid;place-items:center;max-width:100%}
+ .metal-cta{width:100%;min-width:0;min-height:45px;padding:8px 5px;font-size:clamp(13px,3.5vw,18px);gap:5px;border-radius:4px;white-space:normal;text-align:center}
+ .home-page footer{width:100%;padding:16px 11px 20px;font-size:12px;gap:8px}
+}
+@media(max-width:345px){.portal-grid{grid-template-columns:1fr}.world-card{min-height:245px;aspect-ratio:1.4}.card-copy p{min-height:0}.card-copy .metal-cta{max-width:230px}.aharai .heroes{width:68%;left:16%;top:0}.aharai .game-logo{width:42%;left:29%;top:29%;height:41%}.shayetet .game-logo{width:48%;height:42%;right:8%}.shayetet .ship{width:70%;left:10%;top:24%}}
+/* New information pages use the same nav and distinctive worlds; game's source is untouched. */
+.detail-page{padding:0;background:#080d10}
+.detail-main{max-width:1500px;margin:0 auto;width:100%;--edge:#ded39e;--accent:#9f9a58;--metal:#5d6d39;--dark:#202617}
+.detail-main.naval{--edge:#e6c76b;--accent:#648b9f;--metal:#306071;--dark:#0c2835}
+.detail-hero{min-height:clamp(420px,46vw,620px);position:relative;isolation:isolate;display:grid;grid-template-columns:1.1fr .9fr;align-items:center;overflow:hidden;gap:0;padding:32px 5% 36px;border-bottom:1px solid var(--accent);background:linear-gradient(90deg,#11190da0,#10180fea 80%),url('/assets/portal/aharai-world.webp') center/cover}
+.naval .detail-hero{background:linear-gradient(90deg,#061b2d65,#081721e5 80%),url('/assets/portal/naval-world.webp') center/cover}
+.detail-visual{display:flex;flex-direction:column;align-items:center;justify-content:center;position:relative;min-height:280px;gap:0;grid-column:2;grid-row:1}
+.detail-visual .detail-heroes{width:100%;height:auto;filter:drop-shadow(0 10px 9px #000b)}
+.detail-visual .detail-logo{width:62%;max-width:400px;max-height:260px;object-fit:contain;margin-top:-22px;filter:drop-shadow(0 5px 7px #000b)}
+.naval .detail-visual .detail-logo{width:70%;margin:0 0 -14px}.detail-visual .detail-ship{width:93%;filter:drop-shadow(0 11px 13px #000b);height:auto;transform:rotate(-4deg)}
+.detail-copy{grid-column:1;grid-row:1;position:relative;z-index:1;text-align:right;padding:0 clamp(0px,2.2vw,32px)}
+.detail-copy h1{margin:0 0 12px;font-size:clamp(38px,4.5vw,70px);line-height:1.1;font-weight:900;text-shadow:0 4px 6px #000}
+.detail-copy h2{font-size:clamp(22px,2.4vw,34px);color:var(--edge);margin:0 0 12px;line-height:1.2}
+.detail-copy p{font-size:clamp(17px,1.55vw,22px);line-height:1.75;max-width:640px;color:#f0ede6;text-shadow:0 1px 3px #000;margin:10px 0 24px}
+.detail-copy .metal-cta{max-width:100%;min-width:250px}.detail-meta{display:block;margin-top:17px;color:#e1e0d0;font-size:14px}
+.detail-band{background:linear-gradient(120deg,#101810,#1b231a 55%,#0e1313);padding:26px clamp(16px,4vw,70px);border-bottom:1px solid #8e85524d;display:flex;gap:clamp(18px,4vw,70px);align-items:center}
+.naval .detail-band{background:linear-gradient(120deg,#0b1a25,#122d36,#0a1720)}
+.detail-band img{display:block;width:32%;max-width:350px;object-fit:contain;max-height:240px;filter:drop-shadow(0 5px 8px #000)}.detail-band div{flex:1}.detail-band h2{font-size:clamp(22px,2.7vw,34px);margin:0 0 9px;color:var(--edge)}.detail-band p{font-size:clamp(16px,1.35vw,19px);line-height:1.7;margin:0;color:#d6d8d3}
+.detail-foot{max-width:1500px;margin:0 auto;padding:18px 20px}.disclaimer{font-size:13px;line-height:1.55;color:#aeb7bd;margin:18px 20px}
+.world-link.aharai{background:linear-gradient(120deg,#465235,#141a11)}.world-link.shayetet{background:linear-gradient(120deg,#215269,#101d27)}
+@media(max-width:900px){.detail-hero{display:flex;flex-direction:column;min-height:0;padding:0 0 24px;gap:8px;background:linear-gradient(0deg,#10170ef0,#10180d30 100%),url('/assets/portal/aharai-world.webp') center/cover}.naval .detail-hero{background:linear-gradient(0deg,#081721fa,#08172125),url('/assets/portal/naval-world.webp') center/cover}.detail-visual{min-height:0;width:100%;max-height:400px;overflow:hidden;padding:24px 22px 0}.detail-visual .detail-heroes{max-width:500px}.detail-visual .detail-logo{width:54%;max-width:250px;height:auto;max-height:170px;margin-top:-14px}.naval .detail-visual .detail-logo{width:58%;max-width:270px;margin-top:-5px}.detail-visual .detail-ship{max-width:410px;width:86%}.detail-copy{padding:0 22px;text-align:center}.detail-copy h1{font-size:34px}.detail-copy h2{font-size:24px}.detail-copy p{font-size:17px;margin:8px 0 19px}.detail-copy .metal-cta{width:100%;min-width:0;max-width:350px;font-size:18px;min-height:51px}.detail-band{flex-direction:column;padding:22px;gap:12px;text-align:center}.detail-band img{width:min(70%,280px);max-height:190px}.detail-band h2{font-size:26px}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{transition:none!important}}
+.world-card:focus-visible{outline:none;filter:brightness(1.2);box-shadow:inset 0 0 0 3px #fff}.card-copy h3.sr-only{display:block}.world-card:hover .metal-cta{filter:brightness(1.2)}
+.portal-hero .hero-land{opacity:.54;right:63%}.portal-hero .hero-sea{left:58%;mask-image:linear-gradient(90deg,transparent,#000 48%);-webkit-mask-image:linear-gradient(90deg,transparent,#000 48%)}
+@media(max-width:900px){.portal-hero .hero-base{object-position:52% 4%}.portal-hero .hero-land{right:65%}.portal-hero .hero-sea{left:60%}.portal-hero .hero-ship{width:32%;right:1%}}
+
+/* Integrated key art for the four worlds. The original artwork/logos remain independent. */
+.portal-hero .hero-base{object-position:50% 50%}
+.world-card.ad .card-art{background-image:url('/assets/portal/ad-poster.webp');background-position:center}
+.world-card.aharai .card-art{background-image:url('/assets/portal/aharai-poster.webp');background-position:50% 37%}
+.world-card.shayetet .card-art{background-image:url('/assets/portal/shayetet-poster.webp');background-position:50% 48%}
+.ad .game-logo{width:47%;height:40%;right:5%;top:33%}
+.aharai .game-logo{width:48%;height:41%;left:26%;top:43%}
+.shayetet .game-logo{width:43%;height:44%;right:5%;top:0}
+@media(max-width:900px){
+ .portal-hero .hero-base{object-position:50% 50%}
+ .world-card.ad .card-art{background-position:22% center}
+ .world-card.bohan .card-art{background-position:0% 30%}
+ .world-card.aharai .card-art{background-image:linear-gradient(0deg,#13180df5,#151d1000 65%),url('/assets/portal/aharai-poster.webp');background-position:center,center top;background-size:cover,100% auto;background-repeat:no-repeat;background-color:#242a16}
+ .world-card.shayetet .card-art{background-image:linear-gradient(0deg,#071924eb,#0a293400 77%),url('/assets/portal/shayetet-poster.webp');background-position:center,center 22%;background-size:cover,100% auto;background-repeat:no-repeat;background-color:#102f40}
+ .ad .game-logo{width:87%;height:29%;right:6.5%;top:35%}
+ .aharai .game-logo{width:80%;height:36%;left:10%;top:28%}
+ .shayetet .game-logo{width:77%;height:33%;right:11.5%;top:34%}
+}
+@media(max-width:345px){.world-card.aharai .card-art,.world-card.shayetet .card-art{background-size:cover,cover}.ad .game-logo{width:44%;right:4%;height:40%;top:33%}.aharai .game-logo{width:45%;height:40%;left:27.5%;top:37%}.shayetet .game-logo{width:43%;height:41%;right:5%;top:0}}
+/* Keep names crisp over the shade and blend poster edges at narrow widths. */
+.world-card .art-layer{z-index:0}
+.portal-hero .hero-base{object-position:center 12%}
+@media(min-width:901px){.aharai .game-logo{top:35%;height:41%}}
+@media(min-width:346px) and (max-width:900px){
+ .world-card.aharai .card-art{background:linear-gradient(#21281999,#10170de5),url('/assets/portal/aharai-world.webp') center/cover}
+ .world-card.shayetet .card-art{background:linear-gradient(#12334530,#092332df),url('/assets/portal/naval-world.webp') center/cover}
+ .world-card.aharai .card-art:before,.world-card.shayetet .card-art:before{position:absolute;content:"";inset:0 0 auto;height:60%;background:url('/assets/portal/aharai-poster.webp') center top/100% auto no-repeat;mask-image:linear-gradient(#000 0%,#000 58%,transparent 82%);-webkit-mask-image:linear-gradient(#000 0%,#000 58%,transparent 82%)}
+ .world-card.shayetet .card-art:before{background-image:url('/assets/portal/shayetet-poster.webp')}
+ .portal-hero .hero-base{object-position:center 25%}
+}
+
+/* V112: the approved low-angle Nirit key art, with original logo at the right. */
+.world-card.shayetet .card-art{background-position:0% center}
+@media(min-width:901px){.shayetet .game-logo{width:45%;height:43%;right:3%;top:12%}}
+@media(min-width:346px) and (max-width:900px){
+ .world-card.shayetet .card-art:before{height:65%;background-size:165% auto;background-position:left top;mask-image:linear-gradient(#000 0%,#000 64%,transparent 96%);-webkit-mask-image:linear-gradient(#000 0%,#000 64%,transparent 96%)}
+ .shayetet .game-logo{width:77%;height:31%;top:36%}
+}
+.bohan-play{--edge:#f2ca7a;--accent:#a47735;--dark:#281b0f;--metal:#805a2c;margin:8px 0 16px;display:inline-flex}
