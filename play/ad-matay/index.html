@@ -1,1 +1,142 @@
-<!doctype html><html lang="he" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="refresh" content="0;url=/ad-matay/index.html?site=112"><title>עד מתי?</title><link rel="stylesheet" href="/styles.css?v=112"></head><body><main><h1>עד מתי?</h1><p>מעביר למשחק…</p><a href="/ad-matay/index.html?site=112">פתח את המשחק</a></main></body></html>
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#080b10">
+<title>עד מתי? | BDALAK Gaming Studios</title>
+<style>
+*{box-sizing:border-box}html,body{margin:0;min-height:100%;background:#080b10;color:#fffaf0;font-family:Arial,system-ui,sans-serif}
+main{min-height:100vh;min-height:100dvh;display:flex;align-items:center;justify-content:center;padding:26px;text-align:center}
+.loader{width:min(100%,480px);padding:25px 0}
+.logo{display:block;width:min(76%,230px);height:auto;margin:auto auto 26px;filter:drop-shadow(0 4px 7px #000)}
+h1{font-size:clamp(32px,8vw,48px);margin:0 0 12px;font-weight:900;text-shadow:0 3px 6px #000}
+#status{margin:8px 0 21px;color:#dfdfd3;line-height:1.6;font-size:18px;min-height:29px}
+#track{height:13px;border:1px solid #83784c;border-radius:7px;background:#222b2c;overflow:hidden;box-shadow:inset 0 2px 6px #000}
+#fill{height:100%;width:0%;background:linear-gradient(#f0d086,#a38a43 45%,#65582b);transition:width .18s;box-shadow:0 0 9px #d5b76b}
+#numbers{display:block;font-size:15px;color:#e2d6a8;margin-top:13px;direction:rtl;min-height:22px}
+#hint{font-size:14px;color:#a7adad;line-height:1.65;margin:20px auto 0;max-width:340px}
+#actions{margin-top:20px}#actions[hidden]{display:none}button,a{font:inherit;color:#fff4dc}
+button{cursor:pointer;padding:13px 28px;font-weight:bold;border:1px solid #d8bf7b;border-radius:5px;background:linear-gradient(#626d39,#27341b);box-shadow:0 4px 9px #000}
+a{display:block;margin-top:18px;text-underline-offset:3px;color:#c5c8c4}
+</style>
+</head>
+<body><main><section class="loader">
+<img class="logo" src="/assets/original-ad-title.png" alt="" onerror="this.hidden=true">
+<h1>עד מתי?</h1>
+<p id="status" role="status" aria-live="polite">מתחבר למשחק…</p>
+<div id="track" role="progressbar" aria-label="טעינת המשחק" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div id="fill"></div></div>
+<output id="numbers">מכין את קובצי המשחק</output>
+<p id="hint">בכניסה הראשונה נדרשת הורדה של קובצי המשחק הגדולים. אפשר להשאיר את החלון פתוח.</p>
+<div id="actions" hidden><button id="retry" type="button">נסה שוב</button><a href="/ad-matay/index.html">פתיחה באמצעות הטוען המקורי</a><a href="/games/ad-matay/index.html">חזרה לעמוד המשחק</a></div>
+</section></main>
+<script>
+/* V115: transport only. Keep the published game's code, assets and exact version. */
+(async()=>{
+'use strict';
+const status=document.getElementById('status'),numbers=document.getElementById('numbers'),fill=document.getElementById('fill'),track=document.getElementById('track'),hint=document.getElementById('hint'),actions=document.getElementById('actions');
+document.getElementById('retry').onclick=()=>location.reload();
+const ROOT='/ad-matay/';
+const known={
+ '36c6266e3461':17228050,'a05c985ae631':17228648,'5416899b0207':17228037,'944c64950c5f':17228361,'be8efb5c5063':17228363
+};
+const received=Object.create(null),done=new Set();
+let expectedTotal=0,stopped=false,activity=Date.now();
+const fmt=n=>(n/1000000).toFixed(1);
+function paint(){
+ if(stopped)return;
+ const bytes=Object.values(received).reduce((a,b)=>a+b,0);
+ const pct=expectedTotal?Math.min(96,bytes/expectedTotal*96):done.size/6*96;
+ fill.style.width=pct.toFixed(1)+'%';track.setAttribute('aria-valuenow',String(Math.floor(pct)));
+ numbers.textContent=expectedTotal?fmt(bytes)+' / '+fmt(expectedTotal)+' MB  •  '+done.size+'/6 קבצים':fmt(bytes)+' MB  •  '+done.size+'/6 קבצים';
+ const stalled=Date.now()-activity>15000;
+ status.textContent=stalled?'ממתין לחיבור לשרת…':'מוריד את קובצי המשחק…';
+}
+let tick=setInterval(paint,1000);
+async function fetchText(url,key,cache,maxAttempts=3){
+ let error;
+ for(let attempt=0;attempt<maxAttempts;attempt++){
+  if(stopped)throw Error('Loading cancelled');
+  const controller=new AbortController();
+  let timer;
+  const arm=()=>{clearTimeout(timer);timer=setTimeout(()=>controller.abort(),90000)};
+  try{
+   received[key]=0;arm();
+   const response=await fetch(url,{signal:controller.signal,cache:attempt===0?cache:'reload',credentials:'same-origin'});
+   if(!response.ok)throw Error('HTTP '+response.status+' '+key);
+   if(!response.body||!response.body.getReader){
+    const text=await response.text();received[key]=new TextEncoder().encode(text).byteLength;activity=Date.now();paint();return text;
+   }
+   const reader=response.body.getReader(),decoder=new TextDecoder('utf-8',{fatal:true});
+   const chunks=[];
+   while(true){
+    arm();
+    const {done:ended,value}=await reader.read();
+    if(ended)break;
+    if(stopped){controller.abort();throw Error('Loading cancelled')}
+    received[key]+=value.byteLength;activity=Date.now();
+    chunks.push(decoder.decode(value,{stream:true}));paint();
+   }
+   chunks.push(decoder.decode());
+   return chunks.join('');
+  }catch(e){
+   error=e; if(stopped)throw e;
+   received[key]=0;status.textContent='החיבור נקטע, מנסה שוב…';paint();
+   if(attempt+1<maxAttempts)await new Promise(resolve=>setTimeout(resolve,1000*(attempt+1)));
+  }finally{clearTimeout(timer)}
+ }
+ throw error;
+}
+try{
+ // Read the existing release's loader to get the exact immutable cache keys.
+ const meta=await fetchText(ROOT+'index.html?loader=115','meta','no-cache');
+ delete received.meta;
+ const found=meta.match(/const\s+PACKS\s*=\s*(\[[\s\S]*?\])\s*;/);
+ if(!found)throw Error('Could not find release asset list');
+ const packs=JSON.parse(found[1]);
+ if(!Array.isArray(packs)||packs.length!==5||packs.some((p,i)=>
+  p.file!=='assets-0'+(i+1)+'.json'||!(/^[a-f0-9]{12}$/).test(p.version)))throw Error('Unexpected asset manifest');
+ const version=meta.match(/\| V(\d+) \|/);
+ if(!version)throw Error('Could not identify published game version');
+ // For V330 we know exact decoded file sizes; future releases retain byte-based status.
+ const sizes=packs.map(p=>known[p.version]||0);
+ if(sizes.every(x=>x>0)&&version[1]==='330')expectedTotal=sizes.reduce((a,b)=>a+b,0)+474173;
+ hint.textContent='גרסה V'+version[1]+' · בהורדה הראשונה מומלץ חיבור Wi-Fi. ניתן להשאיר את החלון פתוח.';
+ const templatePromise=fetchText(ROOT+'game-template.txt?release='+version[1],'template','no-cache').then(t=>{
+  if(!t.startsWith('<!-- V'+version[1]+':'))throw Error('Published version mismatch');
+  done.add('template');paint();return t;
+ });
+ const map=Object.create(null);let next=0;
+ async function worker(){
+  while(next<packs.length){
+   const p=packs[next++];
+   const body=await fetchText(ROOT+p.file+'?v='+p.version,p.file,'force-cache');
+   const part=JSON.parse(body);
+   if(!part||Array.isArray(part)||typeof part!=='object')throw Error('Invalid asset pack '+p.file);
+   for(const [key,value] of Object.entries(part)){
+    if(!(/^__BDALAK_ASSET_[0-9a-f]{20}__$/).test(key)||typeof value!=='string'||!value.startsWith('data:')||Object.hasOwn(map,key))throw Error('Invalid or duplicate asset');
+    map[key]=value;
+   }
+   done.add(p.file);paint();
+  }
+ }
+ const [template]=await Promise.all([templatePromise,worker(),worker()]);
+ stopped=true;clearInterval(tick);
+ fill.style.width='98%';track.setAttribute('aria-valuenow','98');status.textContent='מכין את המשחק…';numbers.textContent='כל הקבצים התקבלו';
+ // Allow the last progress update to render before rebuilding the original HTML.
+ await new Promise(resolve=>setTimeout(resolve,80));
+ const original=template.replace(/__BDALAK_ASSET_[0-9a-f]{20}__/g,key=>{
+  if(!Object.hasOwn(map,key))throw Error('Missing asset: '+key);
+  return map[key];
+ });
+ if(!/^\s*(?:<!--[\s\S]*?-->\s*)*<!doctype html>/i.test(original))throw Error('Invalid game HTML');
+ fill.style.width='100%';track.setAttribute('aria-valuenow','100');status.textContent='מפעיל את המשחק…';
+ document.open();document.write(original);document.close();
+}catch(e){
+ stopped=true;clearInterval(tick);console.error('BDALAK loading error:',e);
+ status.textContent='לא הצלחנו להשלים את הטעינה.';
+ hint.textContent='ייתכן שהחיבור חלש או ששרת הקבצים אינו זמין. נסה שוב, או פתח את הטוען המקורי.';
+ actions.hidden=false;
+}
+})();
+</script></body></html>
