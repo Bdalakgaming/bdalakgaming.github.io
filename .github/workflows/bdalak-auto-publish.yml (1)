@@ -1,0 +1,406 @@
+name: BDALAK Auto Publisher
+
+on:
+  workflow_dispatch:
+    inputs:
+      drive_link:
+        description: "Paste the Google Drive link of the update ZIP or update folder"
+        required: true
+        type: string
+
+permissions:
+  contents: write
+  actions: write
+
+concurrency:
+  group: bdalak-auto-publisher
+  cancel-in-progress: false
+
+jobs:
+  install-and-publish:
+    name: Verify, install and publish
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - name: Check out current main
+        uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Download update from Google Drive
+        env:
+          DRIVE_LINK: ${{ inputs.drive_link }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 -m pip install --disable-pip-version-check "gdown==5.2.0"
+          python3 - <<'PYTHON'
+          import gdown, hashlib, json, os, pathlib, re
+          from urllib.parse import urlparse, parse_qs
+
+          work = pathlib.Path(os.environ["RUNNER_TEMP"]) / "bdalak-update"
+          work.mkdir(parents=True, exist_ok=True)
+          target = work / "update.zip"
+          url = urlparse(os.environ["DRIVE_LINK"].strip())
+          MiB = 1024 * 1024
+          def check(cond, msg):
+              if not cond:
+                  raise SystemExit("UPDATE DOWNLOAD FAILED: " + msg)
+          check(url.scheme == "https" and url.hostname in ("drive.google.com", "www.drive.google.com"),
+                "Use a Google Drive sharing link.")
+          folder = re.fullmatch(r"/drive/(?:u/\d+/)?folders/([A-Za-z0-9_-]{10,150})/?", url.path)
+          if folder:
+              dest = work / "parts"
+              dest.mkdir()
+              canonical = "https://drive.google.com/drive/folders/" + folder.group(1)
+              entries = gdown.download_folder(url=canonical, output=str(dest) + "/", quiet=False, skip_download=True)
+              check(entries is not None and 2 <= len(entries) <= 17, "Could not list folder or invalid file count. Check link sharing.")
+              remote = {}
+              for entry in entries:
+                  path = pathlib.PurePosixPath(entry.path)
+                  name = path.name
+                  check(not path.is_absolute() and ".." not in path.parts and len(path.parts) <= 2,
+                        "Unexpected nested path")
+                  check(name == "parts.json" or re.fullmatch(r"bdalak-update\.part[0-9]{3}", name),
+                        "Unexpected file in folder: " + name)
+                  check(name not in remote and re.fullmatch(r"[A-Za-z0-9_-]{10,150}", entry.id),
+                        "Duplicate filename or invalid file ID")
+                  remote[name] = entry.id
+              check("parts.json" in remote, "Missing parts.json")
+              def download_part(name):
+                  path = dest / name
+                  check(gdown.download(id=remote[name], output=str(path), quiet=False) is not None
+                        and path.is_file(), "Unable to download " + name)
+                  return path
+              download_part("parts.json")
+              manifest = dest / "parts.json"
+              check(manifest.is_file() and manifest.stat().st_size <= 32768, "Missing or oversized parts.json")
+              meta = json.loads(manifest.read_text(encoding="utf-8"))
+              check(isinstance(meta, dict) and meta.get("schema") == 1, "Invalid parts manifest")
+              parts = meta.get("parts")
+              limit = 950 * MiB
+              check(isinstance(parts, list) and 1 <= len(parts) <= 16, "Invalid part count")
+              check(type(meta.get("size")) is int and 0 < meta["size"] <= limit, "Invalid total ZIP size")
+              check(isinstance(meta.get("sha256"), str) and re.fullmatch(r"[a-f0-9]{64}", meta["sha256"]),
+                    "Invalid full ZIP hash")
+              expected = {f"bdalak-update.part{i:03d}" for i in range(1, len(parts) + 1)} | {"parts.json"}
+              check(set(remote) == expected, "Missing or unexpected files in update folder")
+              full = hashlib.sha256()
+              total = 0
+              with target.open("wb") as output:
+                  for i, part in enumerate(parts, 1):
+                      name = f"bdalak-update.part{i:03d}"
+                      check(isinstance(part, dict) and part.get("file") == name, "Part order or filename mismatch")
+                      check(type(part.get("size")) is int and 0 < part["size"] <= 100*MiB, "Invalid declared part size: " + name)
+                      source = download_part(name)
+                      check(source.stat().st_size == part["size"], "Part size mismatch: " + name)
+                      check(isinstance(part.get("sha256"), str) and re.fullmatch(r"[a-f0-9]{64}", part["sha256"]),
+                            "Invalid part hash: " + name)
+                      digest = hashlib.sha256()
+                      with source.open("rb") as f:
+                          for chunk in iter(lambda: f.read(MiB), b""):
+                              total += len(chunk)
+                              check(total <= limit and total <= meta["size"], "Combined ZIP exceeds declared size")
+                              digest.update(chunk)
+                              full.update(chunk)
+                              output.write(chunk)
+                      check(digest.hexdigest() == part["sha256"], "SHA256 mismatch: " + name)
+              check(total == meta["size"] and full.hexdigest() == meta["sha256"], "Combined ZIP hash or size mismatch")
+              print(f"Verified and joined {len(parts)} parts, {total} bytes, SHA256 {full.hexdigest()}")
+          else:
+              m = re.fullmatch(r"/file/d/([A-Za-z0-9_-]{10,150})(?:/[^/]*)?/?", url.path)
+              file_id = m.group(1) if m else parse_qs(url.query).get("id", [""])[0]
+              check(re.fullmatch(r"[A-Za-z0-9_-]{10,150}", file_id), "Could not identify the Drive file or folder ID.")
+              check(gdown.download(id=file_id, output=str(target), quiet=False) is not None,
+                    "Could not download ZIP. Check link sharing.")
+          check(target.is_file() and 0 < target.stat().st_size <= 950*MiB, "Missing or oversized update ZIP.")
+          PYTHON
+
+      - name: Verify all update files before touching the repository
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import hashlib, json, os, pathlib, re, shutil, stat, zipfile
+
+          work = pathlib.Path(os.environ["RUNNER_TEMP"]) / "bdalak-update"
+          MiB = 1024 * 1024
+          def fail(msg):
+              raise SystemExit("UPDATE REJECTED: " + str(msg))
+          def check(cond, msg):
+              if not cond:
+                  fail(msg)
+          def digest(p):
+              h = hashlib.sha256()
+              with p.open("rb") as f:
+                  for chunk in iter(lambda: f.read(MiB), b""):
+                      h.update(chunk)
+              return h.hexdigest()
+          def names(z, limit, per_file):
+              seen = set()
+              total = 0
+              for item in z.infolist():
+                  raw = item.filename
+                  parts = pathlib.PurePosixPath(raw).parts
+                  check(parts and not raw.startswith("/") and "\\" not in raw
+                        and all(p not in (".", "..") and not p.startswith(".") for p in parts)
+                        and not any(ord(c) < 32 or ord(c) == 127 for c in raw)
+                        and raw.rstrip("/") == "/".join(parts),
+                        "Unsafe path: " + raw)
+                  check(not stat.S_ISLNK(item.external_attr >> 16), "Symlinks are forbidden")
+                  check(raw not in seen, "Duplicate ZIP entry: " + raw)
+                  check(not item.flag_bits & 1, "Encrypted ZIP entry")
+                  seen.add(raw)
+                  check(item.file_size <= per_file, "File too large: " + raw)
+                  total += item.file_size
+              check(total <= limit and len(seen) <= 40000, "Archive exceeds safe size limits")
+              return {i.filename for i in z.infolist() if not i.is_dir()}
+          def unpack_file(zipf, name, target):
+              with zipf.open(name) as src, target.open("wb") as dst:
+                  shutil.copyfileobj(src, dst, MiB)
+          def verified_blob(outer, spec, name):
+              check(isinstance(spec, dict) and spec.get("file") == name, "Expected " + name)
+              sha = spec.get("sha256", "")
+              check(isinstance(sha, str) and re.fullmatch(r"[a-f0-9]{64}", sha), "Invalid SHA256")
+              target = work / name
+              unpack_file(outer, name, target)
+              check(digest(target) == sha, "SHA256 mismatch: " + name)
+              return target, sha
+
+          src = work / "update.zip"
+          check(src.stat().st_size <= 950*MiB, "Update ZIP exceeds 950 MiB")
+          with zipfile.ZipFile(src) as outer:
+              present = names(outer, 950*MiB, 900*MiB)
+              check("manifest.json" in present and outer.getinfo("manifest.json").file_size < 32768,
+                    "Missing or oversized manifest.json")
+              manifest = json.loads(outer.read("manifest.json"))
+              check(isinstance(manifest, dict) and manifest.get("schema") == 1,
+                    "Unsupported manifest schema")
+              label = manifest.get("label", "")
+              check(isinstance(label, str) and re.fullmatch(r"[A-Za-z0-9_.-]{1,80}", label),
+                    "Invalid update label")
+              site = manifest.get("site")
+              ad = manifest.get("ad_matay")
+              check(isinstance(ad, dict), "Exact Ad Matay release tag required")
+              tag = ad.get("tag", "")
+              check(isinstance(tag, str) and re.fullmatch(r"ad-matay-v[0-9]+", tag),
+                    "Invalid Ad Matay release tag")
+              has_site = isinstance(site, dict)
+              has_ad = "file" in ad
+              check(has_site or has_ad, "The update contains no changed files")
+              expected = {"manifest.json"}
+              if has_site:
+                  expected.add("website.zip")
+              if has_ad:
+                  expected.add("ad-matay-web.zip")
+              check(present == expected, "Unexpected or missing outer ZIP files")
+
+              if has_site:
+                  target, _ = verified_blob(outer, site, "website.zip")
+                  stage = work / "site"
+                  stage.mkdir()
+                  allowed_files = {"index.html", "styles.css", "404.html"}
+                  allowed_dirs = {"assets", "games", "about", "play"}
+                  with zipfile.ZipFile(target) as z:
+                      files = names(z, 800*MiB, 99*MiB)
+                      check(files, "Empty website")
+                      for name in sorted(files):
+                          p = pathlib.PurePosixPath(name)
+                          check((len(p.parts) == 1 and name in allowed_files) or
+                                (len(p.parts) > 1 and p.parts[0] in allowed_dirs),
+                                "Site path is not permitted: " + name)
+                          dst = stage.joinpath(*p.parts)
+                          dst.parent.mkdir(parents=True, exist_ok=True)
+                          unpack_file(z, name, dst)
+                      check(all((stage / name).is_file() for name in files), "Site extraction failed")
+                  (work / "site-paths.txt").write_text("\n".join(sorted(files)), encoding="utf-8")
+
+              ad_sha = ""
+              if has_ad:
+                  target, ad_sha = verified_blob(outer, ad, "ad-matay-web.zip")
+                  with zipfile.ZipFile(target) as z:
+                      expected = {"ad-matay/index.html", "ad-matay/game-template.txt",
+                                  *{f"ad-matay/assets-{i:02d}.json" for i in range(1, 6)}}
+                      check(names(z, 500*MiB, 100*MiB) == expected, "Incorrect Ad Matay release layout")
+                      version = tag.rsplit("v", 1)[1]
+                      template = z.read("ad-matay/game-template.txt").decode("utf-8")
+                      loader = z.read("ad-matay/index.html").decode("utf-8")
+                      check(template.startswith(f"<!-- V{version}:"), "Ad Matay template version mismatch")
+                      check(f"| V{version} |" in loader, "Ad Matay loader version mismatch")
+                      old = r"if(!/^<!doctype html>/i.test(original))"
+                      new = r"if(!/^\s*(?:<!--[\s\S]*?-->\s*)*<!doctype html>/i.test(original))"
+                      check(old in loader or new in loader, "Publisher would reject unknown game loader")
+                      keys = set()
+                      for i in range(1, 6):
+                          data = json.loads(z.read(f"ad-matay/assets-{i:02d}.json"))
+                          check(isinstance(data, dict), f"Invalid asset pack {i}")
+                          check(not keys.intersection(data), "Duplicate asset keys")
+                          keys.update(data)
+                      needed = set(re.findall(r"__BDALAK_ASSET_[0-9a-f]{20}__", template))
+                      check(needed and needed <= keys, "Missing Ad Matay assets")
+              else:
+                  check(not ad.keys() - {"tag"}, "An existing release may specify only its tag")
+
+          with open(os.environ["GITHUB_ENV"], "a", encoding="utf-8") as f:
+              for k,v in {"PACKAGE_LABEL": label, "RELEASE_TAG":tag,
+                          "HAS_SITE":str(int(has_site)), "HAS_AD_ZIP":str(int(has_ad)),
+                          "AD_SHA":ad_sha}.items():
+                  f.write(f"{k}={v}\n")
+          print(f"Verified {label}: website update={has_site}; release {tag}; new game ZIP={has_ad}")
+          PY
+
+      - name: Check existing release without replacing it
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          WORK="$RUNNER_TEMP/bdalak-update"
+          # Check that the requested existing publisher is available before committing files.
+          test -f .github/workflows/publish-ad-matay.yml
+          grep -q "workflow_dispatch" .github/workflows/publish-ad-matay.yml
+          grep -q "release_tag" .github/workflows/publish-ad-matay.yml
+          gh workflow view publish-ad-matay.yml --repo "$GITHUB_REPOSITORY" --ref main --yaml >/dev/null
+          echo "Existing publisher on main verified."
+          if gh api "repos/$GITHUB_REPOSITORY/releases/tags/$RELEASE_TAG" > "$WORK/release.json" 2> "$WORK/release-error.txt"; then
+            python3 - "$WORK/release.json" <<'PY'
+          import json,sys
+          d=json.load(open(sys.argv[1]))
+          assert not d.get("draft"), "Existing release is a draft; finish it or delete the failed draft first."
+          assert not d.get("prerelease"), "Existing release is a prerelease; refusing production publication."
+          assert any(x.get("name") == "ad-matay-web.zip" and x.get("size", 0)>0
+                     for x in d.get("assets", [])), "Published release is missing the expected ZIP."
+          PY
+            if [[ "$HAS_AD_ZIP" == "1" ]]; then
+              mkdir "$WORK/existing-release"
+              gh release download "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY" --pattern 'ad-matay-web.zip' --dir "$WORK/existing-release"
+              echo "$AD_SHA  $WORK/existing-release/ad-matay-web.zip" | sha256sum -c -
+            fi
+            echo "CREATE_RELEASE=0" >> "$GITHUB_ENV"
+          else
+            if ! grep -q 'HTTP 404' "$WORK/release-error.txt"; then
+              cat "$WORK/release-error.txt" >&2; exit 1
+            fi
+            if [[ "$HAS_AD_ZIP" != "1" ]]; then
+              echo 'ERROR: Existing release was not found; include its ZIP in the next update.'; exit 1
+            fi
+            echo "CREATE_RELEASE=1" >> "$GITHUB_ENV"
+          fi
+
+      - name: Commit only verified website files
+        shell: bash
+        run: |
+          set -euo pipefail
+          WORK="$RUNNER_TEMP/bdalak-update"
+          if [[ "$HAS_SITE" == "1" ]]; then
+            python3 - <<'PY'
+          import os, pathlib, shutil
+          work = pathlib.Path(os.environ["RUNNER_TEMP"]) / "bdalak-update"
+          repo = pathlib.Path.cwd()
+          paths = (work / "site-paths.txt").read_text(encoding="utf-8").splitlines()
+          for name in paths:
+              target = repo / name
+              for part in [target, *target.parents]:
+                  if part == repo:
+                      break
+                  if part.is_symlink():
+                      raise SystemExit(f"Refusing to overwrite a symlink: {part}")
+              target.parent.mkdir(parents=True, exist_ok=True)
+              shutil.copyfile(work / "site" / name, target)
+          if not (repo / "index.html").is_file():
+              raise SystemExit("Root index.html missing")
+          (work / "git-pathspec.bin").write_bytes(b"".join(p.encode("utf-8")+b"\x00" for p in paths))
+          PY
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git --literal-pathspecs add --pathspec-from-file="$WORK/git-pathspec.bin" --pathspec-file-nul
+            if ! git diff --cached --quiet; then
+              git commit -m "BDALAK update $PACKAGE_LABEL"
+              git push origin HEAD:main
+            else
+              echo 'Website already matches the package; no commit needed.'
+            fi
+          fi
+          echo "SITE_COMMIT=$(git rev-parse HEAD)" >> "$GITHUB_ENV"
+
+      - name: Create the exact game release if needed
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          WORK="$RUNNER_TEMP/bdalak-update"
+          if [[ "$CREATE_RELEASE" == "1" ]]; then
+            gh release create "$RELEASE_TAG" "$WORK/ad-matay-web.zip" \
+              --repo "$GITHUB_REPOSITORY" --target "$SITE_COMMIT" \
+              --title "Ad Matay V${RELEASE_TAG##*v}" \
+              --notes "Published by BDALAK Auto Publisher ($PACKAGE_LABEL)."
+            mkdir "$WORK/published-release"
+            gh release download "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY" --pattern 'ad-matay-web.zip' --dir "$WORK/published-release"
+            echo "$AD_SHA  $WORK/published-release/ad-matay-web.zip" | sha256sum -c -
+          else
+            echo "Keeping existing release $RELEASE_TAG unchanged."
+          fi
+
+      - name: Run existing publisher and wait for Build + Deploy
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import json, os, re, subprocess, time
+          repo = os.environ["GITHUB_REPOSITORY"]
+          tag = os.environ["RELEASE_TAG"]
+          commit = os.environ["SITE_COMMIT"]
+          def gh(*args):
+              return subprocess.check_output(["gh", *args], text=True)
+          def runs():
+              return json.loads(gh("run","list","--repo",repo,"--workflow","publish-ad-matay.yml",
+                   "--event","workflow_dispatch","--branch","main","--commit",commit,"--limit","30",
+                   "--json","databaseId,url,status,conclusion,headSha"))
+          remote = subprocess.check_output(["git","ls-remote","origin","refs/heads/main"],text=True).split()
+          if not remote or remote[0] != commit:
+              raise SystemExit("Main changed since our installation; refusing to dispatch the wrong commit.")
+          before = {r["databaseId"] for r in runs()}
+          output = gh("workflow","run","publish-ad-matay.yml","--repo",repo,
+                      "--ref","main","-f",f"release_tag={tag}")
+          print(output, flush=True)
+          # Some gh versions return the new run URL; use it when provided.
+          m = re.search(r"/actions/runs/(\d+)",output)
+          run_id = int(m.group(1)) if m else None
+          if not run_id:
+              for _ in range(30):
+                  candidates = [r for r in runs() if r["databaseId"] not in before]
+                  if len(candidates) == 1:
+                      run_id = candidates[0]["databaseId"]; break
+                  if len(candidates) > 1:
+                      raise SystemExit("Multiple new publisher runs; check Actions manually.")
+                  time.sleep(5)
+          if not run_id:
+              raise SystemExit("Publisher was dispatched, but its run ID could not be found. Check Actions.")
+          url = f"https://github.com/{repo}/actions/runs/{run_id}"
+          print(f"Tracking existing publisher: {url}", flush=True)
+          with open(os.environ["GITHUB_STEP_SUMMARY"],"a") as f:
+              f.write(f"## BDALAK {os.environ['PACKAGE_LABEL']}\n\n")
+              f.write(f"- Site commit: `{commit}`\n- Game release: `{tag}`\n- [Publisher run]({url})\n")
+          for _ in range(150):
+              run = json.loads(gh("run","view",str(run_id),"--repo",repo,"--json","status,conclusion,headSha,event"))
+              if run["headSha"] != commit or run["event"] != "workflow_dispatch":
+                  raise SystemExit("Publisher run does not match the intended update.")
+              print(f"Publisher: {run['status']} {run.get('conclusion') or ''}", flush=True)
+              if run["status"] == "completed":
+                  if run["conclusion"] != "success":
+                      raise SystemExit(f"Publication failed ({run['conclusion']}); see {url}")
+                  break
+              time.sleep(12)
+          else:
+              raise SystemExit(f"Publisher still running; check {url}")
+          with open(os.environ["GITHUB_STEP_SUMMARY"],"a") as f:
+              f.write("\n**Build and Deploy succeeded.**\n\n[Open BDALAK](https://www.bdalak-gaming.co.il/)\n")
+          PY
